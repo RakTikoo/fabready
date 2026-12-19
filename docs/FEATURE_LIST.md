@@ -81,6 +81,23 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   and pin count; ambiguous candidates are presented, never picked
   (TOP5_FIXES §5; benchmark bar is 100% substitution precision).
 
+### 10A. Local agent mode (`agent` + `watch`) — **built-local** (2026-12-19)
+- **Pain:** the fix classes are separate manual commands; a designer
+  iterating on a board re-runs each one by hand per save and has no
+  single record of what changed, what was fixed, and what abstained.
+- **Why:** `fabready agent <project-dir>` snapshots the board files
+  (SHA-256 manifest; state in `.fabready-agent/state.json`), and on
+  change runs the pipeline per board — FIX-2 applied to a package
+  copy only on the engine's snap verdict with its re-analysis
+  verification, FIX-4 CPL from the resulting board, FIX-5 report-only
+  as designed — and writes the package plus a JSON+text agent report
+  (changes since last run, applied fixes with evidence, abstains with
+  reasons, claim scope). No changes → reports `no_changes`, applies
+  nothing. `fabready watch` polls hashes and re-runs the cycle on
+  change. Local and offline only: no git branch/commits (that is
+  item 10, still **next**), no package zip/Gerber generation (item
+  11), no upload, no ordering — a human always places the order.
+
 ### 10. Full pipeline run: branch, one commit per fix class, re-verify, auto-revert — **next**
 - **Pain:** today the fix classes run as separate commands; the
   fix → re-check → trust loop per board is still manual.
@@ -315,5 +332,6 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
 
 ---
 
-*Counts (by the phase tags above): built 4 · next 14 · later 14 ·
-hosted-layer 7 · speculative 2 · total 41.*
+*Counts (by the phase tags above): built 4 · built-local 1 · next 14 ·
+later 14 · hosted-layer 7 · speculative 2 · total 42. ("built-local"
+= in the local repo, not part of any public release claim.)*

@@ -20,6 +20,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import agent as agent_mode
 from . import preflight_bridge
 from .fixes import bom_scrub, cpl_fix, outline_snap
 
@@ -107,9 +108,33 @@ def main(argv=None):
                              "only; must differ from the input board)")
     p_snap.add_argument("--json", default=None, help="also write JSON report here")
 
+    p_agent = sub.add_parser(
+        "agent",
+        help="agent run: snapshot, apply provable fixes to a package "
+             "copy, report (no changes -> applies nothing)")
+    p_agent.add_argument("project", help="KiCad project directory")
+    p_agent.add_argument("--out", default=None,
+                         help="output directory (default: <project>/fabready-out)")
+
+    p_watch = sub.add_parser(
+        "watch",
+        help="poll the project and re-run the agent cycle when board "
+             "files change (Ctrl-C stops)")
+    p_watch.add_argument("project", help="KiCad project directory")
+    p_watch.add_argument("--out", default=None,
+                         help="output directory (default: <project>/fabready-out)")
+    p_watch.add_argument("--interval", type=float, default=5.0,
+                         help="poll interval in seconds (default: 5)")
+
     args = parser.parse_args(argv)
     try:
-        if args.command == "bom-scrub":
+        if args.command == "agent":
+            report = agent_mode.run_agent(args.project, out_dir=args.out)
+            sys.stdout.write(agent_mode.render_text(report))
+        elif args.command == "watch":
+            return agent_mode.watch(args.project, out_dir=args.out,
+                                    interval=args.interval)
+        elif args.command == "bom-scrub":
             dataset = bom_scrub.load_sample_dataset(args.dataset) if args.dataset else None
             report = bom_scrub.scrub_bom_file(args.bom, dataset=dataset)
             sys.stdout.write(bom_scrub.render_text(report))

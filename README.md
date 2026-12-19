@@ -3,7 +3,8 @@
 # FabReady
 
 **Status: public repo, early build — no launch, no advertising.**
-**Spec + phase 1 + FIX-2 v1 landed 2026-12-18.**
+**Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
+(agent + watch) landed 2026-12-19, local build only.**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
 FabReady *fixes, packages, and proves* — in a branch, with a human-readable
@@ -40,7 +41,23 @@ validated fab-ready package.
   multiple chains or gaps, branching vertices, a larger gap, or a
   missing outline → abstain with a stated reason, nothing written. An
   already-closed outline is a clean no-op.
-- 55 tests, stdlib only: `python3 -m unittest discover -s tests`
+- `python -m fabready agent PROJECT_DIR [--out DIR]` — **agent mode
+  (built-local, 2026-12-19)**: snapshots the project's board files
+  (SHA-256 manifest, state in `PROJECT_DIR/.fabready-agent/state.json`),
+  and when something changed, runs the pipeline per board — FIX-2
+  applied to a package copy only on the engine's snap verdict with its
+  verification, FIX-4 CPL generated from the resulting board, FIX-5 BOM
+  scrub report-only as designed — and writes the package plus an agent
+  report (JSON + text: changes since last run, fixes applied with
+  evidence, abstains with reasons, claim scope) to the out dir
+  (default `PROJECT_DIR/fabready-out`). A run with no changes reports
+  `no_changes` and applies nothing. The project itself is never edited
+  (only the agent's state file is written there); nothing is uploaded
+  and nothing is ever ordered — a human always places the order.
+- `python -m fabready watch PROJECT_DIR [--interval SECONDS]` — the
+  same cycle as a polling loop: re-runs only when board file hashes
+  change, Ctrl-C stops. Stdlib only, no network.
+- 65 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
@@ -51,7 +68,10 @@ never fall back to a home-grown parser. CI checks out the engine the
 same way (`.github/workflows/tests.yml`).
 
 Not built yet: FIX-1 silk clip, FIX-3 zone refill, outline snapping
-beyond the v1 `gr_line`-only single-gap scope above, the GitHub Action
+beyond the v1 `gr_line`-only single-gap scope above, the SPEC §1
+git-branch pipeline (one commit per fix class with auto-revert — the
+agent mode above works on package copies, not branches), fab package
+zip generation/validation and Gerber generation, the GitHub Action
 wiring, the KiCad plugin, and the benchmark corpus
 in `docs/BENCHMARK.md`. Nothing here claims that coverage.
 
