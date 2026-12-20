@@ -150,11 +150,20 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   readable diff) is ARCHITECTURE's first front door and the
   prove-or-kill vehicle.
 
-### 17. KiCad PCM plugin — **later**
+### 17. KiCad PCM plugin — **built-local** (2026-12-19)
 - **Pain:** leaving KiCad to run a CLI breaks the user's flow at the
   exact moment of ordering.
-- **Why:** "Fix & Package" inside KiCad, per-class diff dialog,
-  package to `fabready-out/` (ARCHITECTURE §2; skeleton exists).
+- **Why:** "Fix & Package" inside KiCad, package to `fabready-out/`
+  (ARCHITECTURE §2). Built: Action Plugin + runner glue in
+  `pcm_plugin/` (mirrors kicad-preflight's merged PCM structure),
+  full pipeline via the installed `fabready` package as a subprocess,
+  agent report in the dialog, reproducible PCM zip. Two honest
+  deltas: the dialog shows the completed report rather than
+  ARCHITECTURE's per-class accept flow (the plugin never edits the
+  open board, so acceptance = reviewing the package copy), and the
+  plugin is **not yet run inside KiCad** — no KiCad was reachable
+  from the build environment; the in-KiCad load test is still owed.
+  PCM submission is a separate public step, not done.
 
 ### 18. KiCad 9/10 support — **later**
 - **Pain:** a growing share of users are on KiCad 9/10, where
@@ -332,6 +341,6 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
 
 ---
 
-*Counts (by the phase tags above): built 4 · built-local 1 · next 14 ·
-later 14 · hosted-layer 7 · speculative 2 · total 42. ("built-local"
+*Counts (by the phase tags above): built 4 · built-local 2 · next 14 ·
+later 13 · hosted-layer 7 · speculative 2 · total 42. ("built-local"
 = in the local repo, not part of any public release claim.)*

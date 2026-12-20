@@ -4,7 +4,9 @@
 
 **Status: public repo, early build — no launch, no advertising.**
 **Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
-(agent + watch) landed 2026-12-19, local build only.**
+(agent + watch) landed 2026-12-19, local build only. KiCad PCM
+plugin built-local 2026-12-19 (headless-tested; NOT yet run inside
+KiCad — see `pcm_plugin/README.md`).**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
 FabReady *fixes, packages, and proves* — in a branch, with a human-readable
@@ -57,7 +59,19 @@ validated fab-ready package.
 - `python -m fabready watch PROJECT_DIR [--interval SECONDS]` — the
   same cycle as a polling loop: re-runs only when board file hashes
   change, Ctrl-C stops. Stdlib only, no network.
-- 65 tests, stdlib only: `python3 -m unittest discover -s tests`
+- **KiCad PCM plugin (built-local, 2026-12-19)** — `pcm_plugin/`: a
+  "Fix & Package" Action Plugin that runs the same agent pipeline
+  from inside the PCB Editor on the open board's saved file and shows
+  the agent report in a dialog; the open board is never edited (fixes
+  land in the `fabready-out/` package copy). It calls the installed
+  `fabready` package as a subprocess and says so plainly, with the
+  `pip install fabready` command, when FabReady is not installed.
+  PCM zip builds reproducibly (`python3 pcm_plugin/build_pcm.py`).
+  Headless parts are unit-tested; the plugin has **not yet been run
+  inside KiCad** (no KiCad was reachable from the build environment)
+  and has **not been submitted** to the PCM — both are separate,
+  later steps. Full detail: `pcm_plugin/README.md`.
+- 76 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
@@ -72,8 +86,8 @@ beyond the v1 `gr_line`-only single-gap scope above, the SPEC §1
 git-branch pipeline (one commit per fix class with auto-revert — the
 agent mode above works on package copies, not branches), fab package
 zip generation/validation and Gerber generation, the GitHub Action
-wiring, the KiCad plugin, and the benchmark corpus
-in `docs/BENCHMARK.md`. Nothing here claims that coverage.
+wiring, an in-KiCad load test of the plugin above, and the benchmark
+corpus in `docs/BENCHMARK.md`. Nothing here claims that coverage.
 
 ## Hard rules
 
