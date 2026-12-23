@@ -21,6 +21,17 @@ Suites present (phase 1: FIX-5 report-only + FIX-4 CPL; FIX-2 v1):
   board (5 footprints, empty bundled table → 0% known, all flagged).
 - `test_cli.py` — `python -m fabready bom-scrub|cpl` end-to-end,
   JSON outputs, missing file → exit 3 with no traceback.
+- `test_package.py` — package mode on inline fixture projects
+  (board + BOM + fake Gerber/drill files with KiCad plot names):
+  complete set → `ready`, zip contents verified (Gerber bytes
+  unchanged, BOM/CPL headers exact, FIX-2 snap evidence in the
+  report, project board untouched), closed-outline ready,
+  identical duplicate layer file deduped; missing layer / missing
+  BOM / BOM row without an LCSC number → `incomplete` naming the
+  piece, no zip; no Gerbers → clean abstain (FabReady does not
+  generate them), two different files claiming one layer →
+  abstain. Plus CLI: ready → exit 0, abstain → exit 0 (verdict is
+  data), missing project → exit 3.
 - `test_outline_snap.py` — FIX-2 v1 on synthetic boards built inline:
   snap happy paths (0.2 mm bottom-edge gap, midpoint exact, closure
   verified, rest of file byte-for-byte unchanged incl. a silk decoy at

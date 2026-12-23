@@ -5,6 +5,7 @@
                            [--out CPL.csv] [--json PATH]
     python -m fabready outline-snap BOARD.kicad_pcb
                            [--out NEW.kicad_pcb] [--json PATH]
+    python -m fabready package PROJECT_DIR [--out ZIP] [--json PATH]
 
 Exit codes follow Preflight's convention: 0 = ran (findings are data,
 not failures), 3 = usage error (unreadable input, missing engine,
@@ -13,6 +14,8 @@ edits a file in place: bom-scrub is report-only, cpl writes only the
 new CPL file named by --out (or stdout), and outline-snap without
 --out is report-only — with --out it writes the snapped copy only on
 a snap verdict, and refuses an --out that names the input board.
+package writes its zip only on a "ready" verdict; incomplete and
+abstain verdicts write only the package report.
 """
 
 import argparse
@@ -21,6 +24,7 @@ import sys
 from pathlib import Path
 
 from . import agent as agent_mode
+from . import package as package_mode
 from . import preflight_bridge
 from .fixes import bom_scrub, cpl_fix, outline_snap
 
@@ -126,6 +130,18 @@ def main(argv=None):
     p_watch.add_argument("--interval", type=float, default=5.0,
                          help="poll interval in seconds (default: 5)")
 
+    p_pkg = sub.add_parser(
+        "package",
+        help="assemble + validate the orderable fab package zip from "
+             "the project's existing Gerbers/drill, a generated CPL "
+             "and the project BOM (zip written only on a 'ready' "
+             "verdict; FabReady does not generate Gerbers)")
+    p_pkg.add_argument("project", help="KiCad project directory")
+    p_pkg.add_argument("--out", default=None,
+                       help="write the zip here (default: "
+                            "<project>/fabready-out/<board>-fab-package.zip)")
+    p_pkg.add_argument("--json", default=None, help="also write JSON report here")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "agent":
@@ -134,6 +150,12 @@ def main(argv=None):
         elif args.command == "watch":
             return agent_mode.watch(args.project, out_dir=args.out,
                                     interval=args.interval)
+        elif args.command == "package":
+            report = package_mode.build_package(args.project,
+                                                out_zip=args.out)
+            sys.stdout.write(package_mode.render_text(report))
+            if args.json:
+                _write_json(args.json, report)
         elif args.command == "bom-scrub":
             dataset = bom_scrub.load_sample_dataset(args.dataset) if args.dataset else None
             report = bom_scrub.scrub_bom_file(args.bom, dataset=dataset)

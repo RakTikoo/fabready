@@ -95,8 +95,10 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   reasons, claim scope). No changes → reports `no_changes`, applies
   nothing. `fabready watch` polls hashes and re-runs the cycle on
   change. Local and offline only: no git branch/commits (that is
-  item 10, still **next**), no package zip/Gerber generation (item
-  11), no upload, no ordering — a human always places the order.
+  item 10, still **next**), no upload, no ordering — a human
+  always places the order. (Package zip assembly/validation arrived
+  as item 11, **built** 2026-12-22; Gerber generation is still not
+  built — package mode assembles Gerbers the user exported.)
 
 ### 10. Full pipeline run: branch, one commit per fix class, re-verify, auto-revert — **next**
 - **Pain:** today the fix classes run as separate commands; the
@@ -105,12 +107,22 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   commit answering a named finding; a fix that doesn't clear its
   finding, or creates a new BLOCK, reverts itself and reports failed.
 
-### 11. Fab package generation & validation — **next**
+### 11. Fab package generation & validation — **built** (2026-12-22)
 - **Pain:** a zip with the wrong structure, naming, or a missing
   layer is rejected at upload even when the board itself is fine.
-- **Why:** Gerbers + drill + BOM + CPL zipped in the chosen fab's
-  expected structure and validated as a package (Preflight
-  gerber-mode) before the user ever uploads.
+- **Why:** `fabready package <project-dir>` zips the project's own
+  Gerber + drill files (exported from KiCad — FabReady does not
+  generate Gerbers; that half of the original item stays unbuilt,
+  stated plainly), a FIX-4 CPL generated from the board (after
+  FIX-2 when its snap verdict applies), and the project BOM
+  re-headed to the chosen fab's format with values unchanged —
+  validated as a package against the board's own stackup before the
+  user ever uploads: one Gerber per copper layer, mask, front
+  silkscreen, outline, at least one drill file, an LCSC number on
+  every BOM row, a non-empty CPL. `ready` writes the zip;
+  `incomplete` names each missing piece and writes nothing;
+  `abstain` states why (no Gerbers at all, or two different files
+  claiming the same layer).
 
 ### 12. Flag-only coverage expansion (mask webs, drill-unit mismatches, paste/stencil issues) — **later**
 - **Pain:** the research DFM failure list (mask webs, edge

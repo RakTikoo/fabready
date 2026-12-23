@@ -4,9 +4,11 @@
 
 **Status: public repo, early build — no launch, no advertising.**
 **Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
-(agent + watch) landed 2026-12-19, local build only. KiCad PCM
-plugin built-local 2026-12-19 (headless-tested; NOT yet run inside
-KiCad — see `pcm_plugin/README.md`).**
+(agent + watch) landed 2026-12-19 and shipped in 0.1.3; package
+mode (assemble + validate the orderable fab zip) landed
+2026-12-22, in 0.2.0. KiCad PCM plugin built-local 2026-12-19
+(headless-tested; NOT yet run inside KiCad — see
+`pcm_plugin/README.md`).**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
 FabReady *fixes, packages, and proves* — in a branch, with a human-readable
@@ -44,7 +46,7 @@ validated fab-ready package.
   missing outline → abstain with a stated reason, nothing written. An
   already-closed outline is a clean no-op.
 - `python -m fabready agent PROJECT_DIR [--out DIR]` — **agent mode
-  (built-local, 2026-12-19)**: snapshots the project's board files
+  (2026-12-19; shipped in 0.1.3)**: snapshots the project's board files
   (SHA-256 manifest, state in `PROJECT_DIR/.fabready-agent/state.json`),
   and when something changed, runs the pipeline per board — FIX-2
   applied to a package copy only on the engine's snap verdict with its
@@ -59,6 +61,26 @@ validated fab-ready package.
 - `python -m fabready watch PROJECT_DIR [--interval SECONDS]` — the
   same cycle as a polling loop: re-runs only when board file hashes
   change, Ctrl-C stops. Stdlib only, no network.
+- `python -m fabready package PROJECT_DIR [--out ZIP]` — **package
+  mode (2026-12-22)**: assembles and validates the orderable fab
+  package zip — the project's own Gerber + drill files (exported
+  from KiCad; FabReady does **not** generate Gerbers and never calls
+  KiCad's plotter), a FIX-4 CPL generated from the board (after
+  FIX-2, when its snap verdict applies, on the board copy — the
+  project board is never edited), and the project BOM re-headed to
+  the JLCPCB format with values unchanged (FIX-5 stays report-only;
+  nothing is filled in or substituted). Completeness is checked
+  against the board's own stackup: one Gerber per copper layer,
+  solder mask, front silkscreen, the Edge.Cuts outline, at least one
+  drill file, BOM rows carrying LCSC part numbers, a non-empty CPL.
+  Verdicts: `ready` (zip written — the package is complete, which
+  is not a DFM pass), `incomplete` (each missing piece named, no
+  zip), `abstain` (no Gerber/drill files at all, or two different
+  files claiming the same layer — reason stated, no zip). One board
+  per project in this version. Reports land beside the zip as
+  `package_report.json` / `package_report.txt`. Nothing is
+  uploaded and nothing is ever ordered — a human always places
+  the order.
 - **KiCad PCM plugin (built-local, 2026-12-19)** — `pcm_plugin/`: a
   "Fix & Package" Action Plugin that runs the same agent pipeline
   from inside the PCB Editor on the open board's saved file and shows
@@ -71,7 +93,7 @@ validated fab-ready package.
   inside KiCad** (no KiCad was reachable from the build environment)
   and has **not been submitted** to the PCM — both are separate,
   later steps. Full detail: `pcm_plugin/README.md`.
-- 76 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 87 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
@@ -84,10 +106,12 @@ same way (`.github/workflows/tests.yml`).
 Not built yet: FIX-1 silk clip, FIX-3 zone refill, outline snapping
 beyond the v1 `gr_line`-only single-gap scope above, the SPEC §1
 git-branch pipeline (one commit per fix class with auto-revert — the
-agent mode above works on package copies, not branches), fab package
-zip generation/validation and Gerber generation, the GitHub Action
-wiring, an in-KiCad load test of the plugin above, and the benchmark
-corpus in `docs/BENCHMARK.md`. Nothing here claims that coverage.
+agent mode above works on package copies, not branches), Gerber
+generation (package mode above assembles and validates Gerber files
+you exported from KiCad — it does not generate them), the GitHub
+Action wiring, an in-KiCad load test of the plugin above, and the
+benchmark corpus in `docs/BENCHMARK.md`. Nothing here claims that
+coverage.
 
 ## Hard rules
 
