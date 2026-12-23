@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measured results: FabReady 0.2.0 on a 24-case benchmark corpus — FabReady by RakTikoo</title>
+<meta name="description" content="FabReady 0.2.0 measured on a public synthetic benchmark corpus: 24 cases, expectations written from the documentation before the run, 24 matched, 0 misses. Method, per-case record, re-run commands and honest limits.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Measured: FabReady 0.2.0 on a 24-case benchmark corpus</h1>
+
+<p>These are FabReady's own numbers, from a run anyone can repeat.
+The corpus is 24 small synthetic cases — BOM files, boards and
+whole projects — whose expected behaviour was written down from
+FabReady's documentation <em>before</em> the tool was run on them.
+The runner executes the real command-line tool on every case and
+compares its output against the expectation. A case where the tool
+disagrees is a miss, and a miss would be reported on this page, not
+edited away in the corpus.</p>
+
+<table>
+  <tr><th>Run</th><th>Value</th></tr>
+  <tr><td>Tool</td><td>FabReady 0.2.0</td></tr>
+  <tr><td>Corpus</td><td>benchmark corpus, synthetic v1 — 24 cases</td></tr>
+  <tr><td>Date of the recorded run</td><td>2026-12-22</td></tr>
+  <tr><td>Result</td><td><strong>24 of 24 cases matched their expectations; 0 misses</strong></td></tr>
+</table>
+
+<h2>Results by area</h2>
+
+<table>
+  <tr><th>Area</th><th>Cases</th><th>Measured</th></tr>
+  <tr>
+    <td>FIX-5 BOM scrub (report-only)</td><td>7</td>
+    <td>11 flags raised and 3 would-change proposals across the 7 BOMs, exactly as expected per case. The clean control BOM produced 0 findings. Proposals: one quantity fix, one identical-duplicate merge, one exact-match substitution (all against the bundled, labelled SAMPLE part dataset).</td>
+  </tr>
+  <tr>
+    <td>FIX-4 CPL generation</td><td>3</td>
+    <td>7 footprints emitted across 3 boards. With the shipped offset table (empty by design) 6 were flagged "unknown offset — offset 0, never guessed", including both polarised parts. The seventh, measured with a clearly labelled synthetic benchmark offset table, applied its table offset (stored 90° + 90° = 180°) and counted as known.</td>
+  </tr>
+  <tr>
+    <td>FIX-2 outline snap</td><td>7</td>
+    <td>2 outlines snapped (single gaps of 0.10 mm and 0.20 mm, gaps reported exactly), 1 already-closed outline was a clean no-op, and 4 abstained as designed: a 0.30 mm gap (over the 0.25 mm limit), an outline containing an arc, two disjoint chains, and a board with no outline.</td>
+  </tr>
+  <tr>
+    <td>Package mode</td><td>7</td>
+    <td>2 projects <code>ready</code> (zip written; the complete project's zip held exactly the 9 expected files), 3 <code>incomplete</code> — each naming the missing piece (B.Mask Gerber, Edge.Cuts Gerber, a BOM row's LCSC number) — and 2 <code>abstain</code> (no Gerber files at all; two different files claiming the same layer). In every package case the project board file was byte-identical after the run.</td>
+  </tr>
+</table>
+
+<h2>Per-case record</h2>
+
+<table>
+  <tr><th>Case</th><th>Expected</th><th>Result</th></tr>
+  <tr><td><code>bom-clean</code></td><td>0 flags, 0 proposals (clean control)</td><td>match</td></tr>
+  <tr><td><code>bom-missing-numbers</code></td><td>4 flags: missing MPN ×2, missing LCSC ×2</td><td>match</td></tr>
+  <tr><td><code>bom-qty-dup</code></td><td>1 flag (quantity mismatch); 2 proposals (fix quantity, merge identical duplicate)</td><td>match</td></tr>
+  <tr><td><code>bom-placeholder</code></td><td>1 flag (placeholder MPN)</td><td>match</td></tr>
+  <tr><td><code>bom-obsolete</code></td><td>2 flags (obsolete, Extended — SAMPLE data); 1 exact-match substitute proposal</td><td>match</td></tr>
+  <tr><td><code>bom-lowstock</code></td><td>1 flag (low stock — SAMPLE data)</td><td>match</td></tr>
+  <tr><td><code>bom-unknown-part</code></td><td>2 flags (missing LCSC; part not in SAMPLE data)</td><td>match</td></tr>
+  <tr><td><code>cpl-clean-2layer</code></td><td>4 emitted, 0 known offsets, 4 flagged unknown (clean control)</td><td>match</td></tr>
+  <tr><td><code>cpl-problems</code></td><td>2 emitted, duplicate designator listed, 2 excluded listed, 1 skipped listed</td><td>match</td></tr>
+  <tr><td><code>cpl-known-offset</code></td><td>1 emitted, 1 known offset (synthetic table), rotation 180</td><td>match</td></tr>
+  <tr><td><code>outline-closed</code></td><td>already closed — clean no-op</td><td>match</td></tr>
+  <tr><td><code>outline-gap-010</code></td><td>snap, gap 0.10 mm</td><td>match</td></tr>
+  <tr><td><code>outline-gap-020</code></td><td>snap, gap 0.20 mm</td><td>match</td></tr>
+  <tr><td><code>outline-gap-030</code></td><td>abstain (gap over the 0.25 mm maximum)</td><td>match</td></tr>
+  <tr><td><code>outline-arc</code></td><td>abstain (unmodelled arc on Edge.Cuts)</td><td>match</td></tr>
+  <tr><td><code>outline-two-chains</code></td><td>abstain (disjoint chains)</td><td>match</td></tr>
+  <tr><td><code>outline-none</code></td><td>abstain (no Edge.Cuts items)</td><td>match</td></tr>
+  <tr><td><code>pkg-complete</code></td><td>ready; zip with exactly the 9 expected entries; CPL 4 rows</td><td>match</td></tr>
+  <tr><td><code>pkg-missing-mask</code></td><td>incomplete, naming the B.Mask Gerber; no zip</td><td>match</td></tr>
+  <tr><td><code>pkg-missing-outline</code></td><td>incomplete, naming the Edge.Cuts Gerber; no zip</td><td>match</td></tr>
+  <tr><td><code>pkg-bom-missing-lcsc</code></td><td>incomplete, naming R1 / the missing LCSC number; no zip</td><td>match</td></tr>
+  <tr><td><code>pkg-no-gerbers</code></td><td>abstain (FabReady does not generate Gerbers); no zip</td><td>match</td></tr>
+  <tr><td><code>pkg-conflict</code></td><td>abstain (two different files claim the F.Cu layer); no zip</td><td>match</td></tr>
+  <tr><td><code>pkg-gap-board</code></td><td>ready; FIX-2 snap recorded on the package's board copy</td><td>match</td></tr>
+</table>
+
+<h2>Known misses</h2>
+
+<p><strong>None in this corpus.</strong> All 24 cases matched the
+behaviour the documentation promises. That is a statement about
+these 24 synthetic cases only — the corpus is small and the inputs
+are minimal, so it must not be read as "the tool is correct on real
+boards". If a future run produces a miss, the miss will be listed
+here with the case name and what the tool did instead; the repo
+test suite runs this corpus, so a release cannot ship with a silent
+mismatch.</p>
+
+<h2>Method</h2>
+
+<p>Expectations were hand-written into
+<a href="https://github.com/RakTikoo/fabready/blob/main/benchmark/expected.json"><code>benchmark/expected.json</code></a>
+from the documented behaviour (the repository README and
+<code>docs/TOP5_FIXES.md</code>) before the runner was executed.
+The runner invokes the actual CLI
+(<code>python -m fabready bom-scrub|cpl|outline-snap|package</code>)
+on each fixture and compares the JSON reports field by field:
+flag codes, proposal types, coverage counts, verdicts, named
+missing pieces, zip contents, and — for package cases — that the
+project board file is unchanged. Package cases run on a throwaway
+copy of the fixture project; the corpus itself is never written
+to. The full machine-readable record of the recorded run is
+<a href="https://github.com/RakTikoo/fabready/blob/main/benchmark/results.json"><code>benchmark/results.json</code></a>.</p>
+
+<p>Re-run it yourself:</p>
+
+<pre><code>git clone https://github.com/RakTikoo/fabready
+cd fabready
+git clone https://github.com/RakTikoo/kicad-preflight ../kicad-preflight
+FABREADY_PREFLIGHT_SRC=../kicad-preflight python3 benchmark/run_benchmark.py
+python3 -m unittest discover -s tests   # 88 tests, incl. this corpus</code></pre>
+
+<h2>Honest limits</h2>
+
+<ul>
+  <li><strong>Synthetic, minimal inputs.</strong> The board fixtures carry only the structure FabReady's parsers read (layers block, footprints, root-level outline lines). They are not real designs and were never opened in KiCad. The schematic files in the project fixtures are structural placeholders — no FabReady 0.2.0 code path reads schematics.</li>
+  <li><strong>Gerber fixtures are stand-ins</strong> — small files with KiCad plot names that exercise discovery, layer classification and validation. They are not plottable Gerber data, and no fab has seen a package from this corpus.</li>
+  <li><strong>Part-risk flags measure the SAMPLE-dataset path.</strong> The bundled dataset is labelled SAMPLE and its stock/status values are fictional; the corpus measures that the flagging logic fires, not anything about real parts. Live part lookup is not built.</li>
+  <li><strong>One CPL case uses a synthetic offset table</strong>, labelled as such, because the shipped table is empty until entries are verified against real orders. It measures the code path, not a real rotation.</li>
+  <li><strong>Not measured:</strong> real boards, FIX-1 and FIX-3 (not built), fab acceptance of a produced package, time saved, and engineering-question rates. The fuller corpus planned in the repository's <code>docs/BENCHMARK.md</code> — real boards with recorded licences, at least 20 mutated variants per fix class — is still not built. Anything not measured here is reported as not measured, never estimated.</li>
+  <li><strong>Our numbers only.</strong> This page reports FabReady's measured behaviour on FabReady's corpus. It makes no claim about any other tool.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fabready">FabReady by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers — FabReady by RakTikoo</title>
+<meta name="description" content="FabReady's own numbers at 0.2.0: 88 tests, and a 24-case synthetic benchmark corpus with 24 cases matching their documented expectations and 0 misses.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Numbers</h1>
+
+<p>FabReady's own numbers at version 0.2.0, measured 2026-12-22.
+The full record — method, per-case results, re-run commands and
+limits — is on the <a href="proof.html">proof page</a>.</p>
+
+<h2>The benchmark corpus</h2>
+
+<table>
+  <tr><th>Measure</th><th>Count</th></tr>
+  <tr><td>Corpus cases (synthetic v1: 7 BOM scrub, 3 CPL, 7 outline, 7 package)</td><td>24</td></tr>
+  <tr><td>Cases matching their documented expectations</td><td>24</td></tr>
+  <tr><td>Misses</td><td>0</td></tr>
+</table>
+
+<pre><code>$ python3 benchmark/run_benchmark.py
+24/24 cases match their expectations</code></pre>
+
+<h2>The test suite</h2>
+
+<table>
+  <tr><th>Measure</th><th>Count</th></tr>
+  <tr><td>Tests (stdlib <code>unittest</code>, no dependencies)</td><td>88</td></tr>
+  <tr><td>Version</td><td>0.2.0</td></tr>
+</table>
+
+<pre><code>$ python3 -m unittest discover -s tests</code></pre>
+
+<p>The suite includes the benchmark corpus itself as a test, so a
+behaviour drift against the documented expectations turns the
+suite red instead of letting the published numbers go stale.</p>
+
+<h2>What is not measured</h2>
+
+<ul>
+  <li><strong>No real-board numbers.</strong> The corpus is synthetic and minimal by design; the real-board corpus planned in the repository's <code>docs/BENCHMARK.md</code> (recorded licences, at least 20 mutated variants per fix class) is not built yet.</li>
+  <li><strong>No fab-acceptance number.</strong> No package produced from this corpus has been submitted to a fab; a <code>ready</code> verdict means the package is complete, not that it passes a fab's review.</li>
+  <li><strong>No comparison with other tools is reported here.</strong> These pages publish FabReady's measured behaviour on FabReady's corpus, and nothing about anyone else's.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fabready">FabReady by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>

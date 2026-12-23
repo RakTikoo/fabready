@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I get a KiCad board ready to order without the fab emailing back? — FabReady by RakTikoo</title>
+<meta name="description" content="FabReady fixes the mechanical problems that stall a KiCad board order — BOM rows with no part number, a board outline that does not quite close — and assembles a validated, orderable fab package. It never guesses, never uploads, and never orders.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FabReady by RakTikoo",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": "https://github.com/RakTikoo/fabready"
+}
+</script>
+</head>
+<body>
+
+<h1>How do I get a KiCad board ready to order without the fab emailing back?</h1>
+
+<p><strong>The board is designed, and then the order stalls:</strong>
+a BOM row has no part number, the pick-and-place file has rotations
+nobody can vouch for, the board outline misses closing by a fraction
+of a millimetre. Each one comes back as an engineering question from
+the fab, and the order waits days while a human answers email.</p>
+
+<p><a href="https://github.com/RakTikoo/fabready">FabReady</a>
+works on exactly those mechanical problems. It scrubs the BOM and
+reports every row that cannot be ordered, generates the JLCPCB
+pick-and-place file with a coverage report, snaps the one kind of
+outline gap that is provably a typo, and assembles the orderable
+package zip — validated against the board's own layer stack before
+you ever upload it. Where a fix cannot be verified, FabReady says
+so and leaves the file untouched: abstain beats guess, everywhere.</p>
+
+<h2>What it does</h2>
+
+<table>
+  <tr><th>Command</th><th>What happens</th></tr>
+  <tr><td><code>fabready bom-scrub BOM.csv</code></td><td>Report only, writes nothing: missing or placeholder part numbers, quantity vs reference-count mismatches, duplicate references, and what <em>would</em> change under a strict exact-match rule. Stock flags come from a bundled, clearly labelled SAMPLE dataset — live part lookup is not built yet, and every report says so.</td></tr>
+  <tr><td><code>fabready cpl BOARD.kicad_pcb</code></td><td>Generates the JLCPCB CPL with a coverage report. The rotation-offset table is deliberately empty until entries are verified against real orders: unknown footprints pass through unrotated and flagged, never guessed.</td></tr>
+  <tr><td><code>fabready outline-snap BOARD.kicad_pcb</code></td><td>Snaps a single small (0.01–0.25 mm) straight-line outline gap to its midpoint, in a new file, only when the result provably still closes and barely changes area. Anything else — arcs, multiple chains, bigger gaps — is an abstain with a stated reason.</td></tr>
+  <tr><td><code>fabready package PROJECT_DIR</code></td><td>Assembles and validates the orderable zip from the Gerber and drill files you exported from KiCad, a generated CPL, and your BOM re-headed to the fab's format with values unchanged. <code>ready</code> writes the zip; <code>incomplete</code> names each missing piece; <code>abstain</code> says why. FabReady does not generate Gerbers.</td></tr>
+  <tr><td><code>fabready agent</code> / <code>watch</code></td><td>Runs the pipeline over a project whenever its board files change, writing the package and a human-readable report. The project itself is never edited.</td></tr>
+</table>
+
+<h2>Measured results</h2>
+
+<p>FabReady is measured on a public, re-runnable benchmark corpus:
+24 synthetic cases whose expected behaviour was written down from
+the documentation before the tool was run on them. At version
+0.2.0, all 24 cases match — including the clean controls that must
+produce no findings, and the must-abstain cases where the correct
+behaviour is to refuse. The full record, the method and the limits
+are on the <a href="proof.html">proof page</a>, and the corpus
+itself is in the
+<a href="https://github.com/RakTikoo/fabready/tree/main/benchmark">repository</a>
+for anyone to re-run.</p>
+
+<h2>Install</h2>
+
+<pre><code>pip install fabready</code></pre>
+
+<p>Standard library only. FabReady reuses the
+<a href="https://github.com/RakTikoo/kicad-preflight">KiCad
+Preflight</a> engine for parsing and stops with a clear message if
+it cannot find it — it never falls back to a home-grown parser.
+Everything runs offline. A KiCad PCM plugin is built but has not
+yet been run inside KiCad; see the repository for its status.</p>
+
+<h2>Guides</h2>
+
+<ul>
+  <li><a href="proof.html">Measured results</a> — the benchmark corpus run: per-area and per-case numbers for FabReady 0.2.0, the method, the re-run commands, and the honest limits.</li>
+  <li><a href="numbers.html">Numbers</a> — the short version: test count, corpus result, version.</li>
+</ul>
+
+<h2>What this is not</h2>
+
+<p>Stated plainly, FabReady does <strong>not</strong>:</p>
+
+<ul>
+  <li><strong>Generate Gerbers.</strong> Package mode assembles and validates Gerber files you exported from KiCad; it never calls KiCad's plotter.</li>
+  <li><strong>Upload or order anything.</strong> It prepares an approve-to-order package; a human always places the order.</li>
+  <li><strong>Guess.</strong> Unknown CPL rotations are flagged at offset 0, BOM substitutions are proposed only on an exact match across value, footprint and pin count, and every unverifiable fix is an abstain with a reason.</li>
+  <li><strong>Edit your board or BOM in place.</strong> Fixes land in copies and new files; the BOM scrub is report-only in this phase.</li>
+  <li><strong>Check live part data.</strong> Stock and lifecycle flags come from a labelled SAMPLE dataset. Live lookup is not built yet.</li>
+  <li><strong>Claim a DFM pass.</strong> A <code>ready</code> package verdict means every required piece was found and non-empty — not that the board passes design-for-manufacturing review or that a fab will accept the order.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fabready">FabReady by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
