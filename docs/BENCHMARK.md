@@ -4,6 +4,24 @@ Rule: public, reproducible, our own measured numbers only. No claim
 ships that the benchmark does not carry. Benchmark runs *before* the
 user test and is re-run at every release.
 
+## Status (2026-12-22)
+
+A first, smaller corpus exists and is measured: `benchmark/` in this
+repo — 24 synthetic cases over the four shipped behaviours (FIX-5
+scrub, FIX-4 CPL, FIX-2 snap, package mode), expectations
+hand-authored from the documented behaviour, runner and results
+committed, and the repo test suite runs the corpus so a release
+cannot ship with the proof stale. At FabReady 0.2.0, 24/24 cases
+match their expectations; the measured record is on the proof page
+(https://raktikoo.github.io/fabready/proof.html).
+
+The corpus planned below — real boards, ≥20 mutated variants per
+class, the abstain suite at corpus scale, package acceptance, time
+saved, first-pass EQ rate — is still **not built**, and the metric
+bars below have not been measured against anything. The synthetic
+corpus does not satisfy this plan; it is the floor, not the
+benchmark.
+
 ## Alternatives compared
 
 | System | Shape | What we compare on |

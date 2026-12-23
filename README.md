@@ -93,7 +93,18 @@ validated fab-ready package.
   inside KiCad** (no KiCad was reachable from the build environment)
   and has **not been submitted** to the PCM — both are separate,
   later steps. Full detail: `pcm_plugin/README.md`.
-- 87 tests, stdlib only: `python3 -m unittest discover -s tests`
+- **Benchmark corpus (synthetic v1, 2026-12-22)** — `benchmark/`:
+  24 hand-authored cases (FIX-5 BOM scrub, FIX-4 CPL, FIX-2 outline
+  snap, package mode) whose expectations were written from the
+  documented behaviour before the runner was executed.
+  `python3 benchmark/run_benchmark.py` re-runs them against the CLI;
+  the repo suite runs the corpus as a test. All 24 cases match at
+  0.2.0 — measured results on the
+  [proof page](https://raktikoo.github.io/fabready/proof.html).
+  Synthetic inputs only: the real-board corpus planned in
+  `docs/BENCHMARK.md` is still not built, and nothing here claims
+  its coverage.
+- 88 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
@@ -110,8 +121,10 @@ agent mode above works on package copies, not branches), Gerber
 generation (package mode above assembles and validates Gerber files
 you exported from KiCad — it does not generate them), the GitHub
 Action wiring, an in-KiCad load test of the plugin above, and the
-benchmark corpus in `docs/BENCHMARK.md`. Nothing here claims that
-coverage.
+full benchmark corpus planned in `docs/BENCHMARK.md` (real boards,
+≥20 mutated variants per class, fab package acceptance — the small
+synthetic corpus in `benchmark/` above is the floor, not that
+benchmark). Nothing here claims that coverage.
 
 ## Hard rules
 
@@ -133,6 +146,8 @@ coverage.
 - `docs/TOP5_FIXES.md` — the five fix classes, preconditions, abstains
 - `docs/ARCHITECTURE.md` — KiCad plugin + GitHub Action shape
 - `docs/BENCHMARK.md` — public benchmark plan (SkillScan standard)
+- `benchmark/` — synthetic benchmark corpus v1: fixtures,
+  hand-authored expectations, runner, measured results
 - `docs/PROVE_OR_KILL.md` — the 15–20 user test, kill/prove criteria
 - `docs/MONETIZATION.md` — the paid-later plan (designed now, off until after the India move)
 - `docs/USER_RAMP.md` — how users actually arrive, from the other repos' lessons

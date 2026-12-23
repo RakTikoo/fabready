@@ -1,0 +1,10 @@
+{
+  "version": "benchmark-1",
+  "note": "SYNTHETIC benchmark fixture offset \u2014 not a verified real-world rotation. Exists only so the corpus can measure the known-offset code path; the shipped table (fabready/data/cpl_offsets.json) stays empty until entries are verified against real orders.",
+  "entries": {
+    "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm": {
+      "offset_deg": 90,
+      "source": "benchmark fixture (synthetic)"
+    }
+  }
+}

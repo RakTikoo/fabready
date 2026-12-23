@@ -1,0 +1,5 @@
+Comment,Designator,Footprint,LCSC Part #,Quantity
+NE555,U1,SOIC-8,C12345,1
+330R,R1,0805,,1
+LED Red,D1,0805,C96592,1
+10u,C1,CP_Elec,C88888,1

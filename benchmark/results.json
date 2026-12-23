@@ -1,0 +1,351 @@
+{
+  "cases": [
+    {
+      "actual": {
+        "flagged": 0,
+        "flagged_codes": [],
+        "would_change": 0,
+        "would_change_types": []
+      },
+      "failures": [],
+      "id": "bom-clean",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 4,
+        "flagged_codes": [
+          "BOM_MISSING_LCSC",
+          "BOM_MISSING_LCSC",
+          "BOM_MISSING_MPN",
+          "BOM_MISSING_MPN"
+        ],
+        "would_change": 0,
+        "would_change_types": []
+      },
+      "failures": [],
+      "id": "bom-missing-numbers",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 1,
+        "flagged_codes": [
+          "BOM_QUANTITY_MISMATCH"
+        ],
+        "would_change": 2,
+        "would_change_types": [
+          "fix_quantity",
+          "merge_duplicate_reference_rows"
+        ]
+      },
+      "failures": [],
+      "id": "bom-qty-dup",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 1,
+        "flagged_codes": [
+          "BOM_PLACEHOLDER_MPN"
+        ],
+        "would_change": 0,
+        "would_change_types": []
+      },
+      "failures": [],
+      "id": "bom-placeholder",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 2,
+        "flagged_codes": [
+          "PART_EXTENDED_SAMPLE",
+          "PART_OBSOLETE_SAMPLE"
+        ],
+        "would_change": 1,
+        "would_change_types": [
+          "substitute_lcsc"
+        ]
+      },
+      "failures": [],
+      "id": "bom-obsolete",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 1,
+        "flagged_codes": [
+          "PART_LOW_STOCK_SAMPLE"
+        ],
+        "would_change": 0,
+        "would_change_types": []
+      },
+      "failures": [],
+      "id": "bom-lowstock",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "flagged": 2,
+        "flagged_codes": [
+          "BOM_MISSING_LCSC",
+          "PART_NOT_IN_SAMPLE_DATA"
+        ],
+        "would_change": 0,
+        "would_change_types": []
+      },
+      "failures": [],
+      "id": "bom-unknown-part",
+      "kind": "bom",
+      "passed": true
+    },
+    {
+      "actual": {
+        "duplicate_refs": [],
+        "excluded_refs": [],
+        "flagged_refs": [
+          "C1",
+          "D1",
+          "R1",
+          "U1"
+        ],
+        "footprints_emitted": 4,
+        "skipped": 0,
+        "unknown_offset": 4,
+        "with_known_offset": 0
+      },
+      "failures": [],
+      "id": "cpl-clean-2layer",
+      "kind": "cpl",
+      "passed": true
+    },
+    {
+      "actual": {
+        "duplicate_refs": [
+          "R1"
+        ],
+        "excluded_refs": [
+          "MH1",
+          "TP1"
+        ],
+        "flagged_refs": [
+          "R1",
+          "R1"
+        ],
+        "footprints_emitted": 2,
+        "skipped": 1,
+        "unknown_offset": 2,
+        "with_known_offset": 0
+      },
+      "failures": [],
+      "id": "cpl-problems",
+      "kind": "cpl",
+      "passed": true
+    },
+    {
+      "actual": {
+        "duplicate_refs": [],
+        "excluded_refs": [],
+        "flagged_refs": [],
+        "footprints_emitted": 1,
+        "rotations": {
+          "U1": 180.0
+        },
+        "skipped": 0,
+        "unknown_offset": 0,
+        "with_known_offset": 1
+      },
+      "failures": [],
+      "id": "cpl-known-offset",
+      "kind": "cpl",
+      "passed": true
+    },
+    {
+      "actual": {
+        "verdict": "already_closed"
+      },
+      "failures": [],
+      "id": "outline-closed",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "gap_mm": 0.10000000000000142,
+        "verdict": "snap"
+      },
+      "failures": [],
+      "id": "outline-gap-010",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "gap_mm": 0.1999999999999993,
+        "verdict": "snap"
+      },
+      "failures": [],
+      "id": "outline-gap-020",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "reason": "gap 0.300 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "failures": [],
+      "id": "outline-gap-030",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "reason": "unmodelled Edge.Cuts item type(s) present (gr_arc) \u2014 v1 models root-level gr_line only; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "failures": [],
+      "id": "outline-arc",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "reason": "2 disjoint Edge.Cuts chains/loops \u2014 notch/slot/cutout candidates are design intent, not typos; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "failures": [],
+      "id": "outline-two-chains",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "reason": "no Edge.Cuts items \u2014 missing outline is not this fix; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "failures": [],
+      "id": "outline-none",
+      "kind": "outline",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "cpl_rows": 4,
+        "missing": [],
+        "outline_fix_verdict": "already_closed",
+        "verdict": "ready",
+        "zip_entries": [
+          "board-B_Cu.gbl",
+          "board-B_Mask.gbs",
+          "board-Edge_Cuts.gm1",
+          "board-F_Cu.gtl",
+          "board-F_Mask.gts",
+          "board-F_Silkscreen.gto",
+          "board.drl",
+          "bom-board.csv",
+          "cpl-board.csv"
+        ],
+        "zip_written": true
+      },
+      "failures": [],
+      "id": "pkg-complete",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "missing": [
+          "B.Mask solder mask (bottom) Gerber"
+        ],
+        "verdict": "incomplete",
+        "zip_written": false
+      },
+      "failures": [],
+      "id": "pkg-missing-mask",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "missing": [
+          "Edge.Cuts board outline Gerber"
+        ],
+        "verdict": "incomplete",
+        "zip_written": false
+      },
+      "failures": [],
+      "id": "pkg-missing-outline",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "missing": [
+          "BOM rows without an LCSC part number (the fab cannot order them): R1"
+        ],
+        "verdict": "incomplete",
+        "zip_written": false
+      },
+      "failures": [],
+      "id": "pkg-bom-missing-lcsc",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "reason": "no Gerber or drill files found in the project \u2014 FabReady does not generate Gerbers (it never calls KiCad's plotter); export them from KiCad (File > Plot: Gerber, plus Generate Drill Files) into the project folder and re-run",
+        "verdict": "abstain",
+        "zip_written": false
+      },
+      "failures": [],
+      "id": "pkg-no-gerbers",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "reason": "2 different files claim the F.Cu copper (top) layer (gerbers/board-F_Cu.gtl, gerbers-stale/board-F_Cu.gtl) \u2014 FabReady cannot tell which belongs to this order; remove the stale copies and re-run",
+        "verdict": "abstain",
+        "zip_written": false
+      },
+      "failures": [],
+      "id": "pkg-conflict",
+      "kind": "package",
+      "passed": true
+    },
+    {
+      "actual": {
+        "board_unchanged": true,
+        "cpl_rows": 2,
+        "outline_fix_verdict": "snap",
+        "verdict": "ready",
+        "zip_written": true
+      },
+      "failures": [],
+      "id": "pkg-gap-board",
+      "kind": "package",
+      "passed": true
+    }
+  ],
+  "cases_passed": 24,
+  "cases_total": 24,
+  "corpus": "fabready-benchmark",
+  "corpus_version": 1,
+  "fabready_version": "0.2.0",
+  "python": "3.12.3",
+  "run_at": "2026-12-23T05:05:01+00:00"
+}

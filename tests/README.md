@@ -48,7 +48,14 @@ Suites present (phase 1: FIX-5 report-only + FIX-4 CPL; FIX-2 v1):
 Fixtures in `fixtures/`: `bom_adversarial.csv`, `board.kicad_pcb`,
 `offsets.json` (test-only offset, labelled as such).
 
-Not yet built (per docs/BENCHMARK.md): the mutated-board corpus
-(≥20/board/class) and the full adversarial must-abstain suite for
-FIX-1/3 (FIX-2 has the synthetic must-abstain cases above, not corpus
-coverage). Do not claim that coverage yet.
+- `test_benchmark.py` — runs `benchmark/run_benchmark.py` (the
+  synthetic v1 corpus: 24 cases over FIX-5 / FIX-4 / FIX-2 / package
+  mode, expectations hand-authored in `benchmark/expected.json`) as
+  a subprocess and asserts every case matches.
+
+Not yet built (per docs/BENCHMARK.md): the real-board /
+mutated-board corpus (≥20/board/class) and the full adversarial
+must-abstain suite for FIX-1/3. The synthetic corpus in `benchmark/`
+covers the shipped behaviours on synthetic inputs only — FIX-2's
+must-abstain cases are part of it, not corpus-scale coverage. Do
+not claim that coverage yet.
