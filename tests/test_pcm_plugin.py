@@ -103,7 +103,7 @@ class MetadataTest(unittest.TestCase):
         version = re.search(r'^version = "([^"]+)"', pyproject, re.M)
         entry = self.meta["versions"][0]
         self.assertEqual(entry["version"], version.group(1))
-        self.assertEqual(entry["version"], "0.1.3")
+        self.assertEqual(entry["version"], "0.2.0")
         self.assertIn("kicad_version", entry)
         self.assertIn("status", entry)
 
@@ -183,7 +183,7 @@ class ZipBuilderTest(unittest.TestCase):
     def build(self, tmp, name):
         dist = Path(tmp) / name
         build_pcm.main(["--dist", str(dist)])
-        return dist / "com.github.RakTikoo.fabready-0.1.3.zip"
+        return dist / "com.github.RakTikoo.fabready-0.2.0.zip"
 
     def test_zip_contents_and_submission_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -210,7 +210,7 @@ class ZipBuilderTest(unittest.TestCase):
                              hashlib.sha256(blob).hexdigest())
             self.assertEqual(entry["download_size"], len(blob))
             self.assertTrue(entry["download_url"].endswith(
-                "/v0.1.3/com.github.RakTikoo.fabready-0.1.3.zip"))
+                "/v0.2.0/com.github.RakTikoo.fabready-0.2.0.zip"))
             self.assertGreater(entry["install_size"], 0)
 
     def test_zip_is_reproducible(self):
