@@ -2,6 +2,12 @@
 
 # FabReady
 
+Your KiCad board is designed — and then the fab emails back. A BOM row has no part number, the pick-and-place rotations cannot be vouched for, the board outline misses closing by a fraction of a millimetre, and the order waits days while a human answers. FabReady works on exactly those mechanical problems: it fixes the ones it can prove, on copies and never in place, reports the rest, and assembles the validated package you upload to JLCPCB.
+
+**Try it:** `pip install fabready`
+
+**Measured results, method, and limits:** https://raktikoo.github.io/fabready/proof.html
+
 **Status: public repo, early build — no launch, no advertising.**
 **Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
 (agent + watch) landed 2026-12-19 and shipped in 0.1.3; package
