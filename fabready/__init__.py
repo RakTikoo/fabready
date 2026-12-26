@@ -7,4 +7,4 @@ Design invariants (see SPEC.md / docs/TOP5_FIXES.md):
 - The agent never pays and never places an order.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
