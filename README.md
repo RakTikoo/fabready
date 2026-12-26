@@ -143,8 +143,9 @@ benchmark). Nothing here claims that coverage.
   and leaves the file untouched (the Preflight honesty rule, carried over).
 - The agent never pays, never places an order. It prepares an
   approve-to-order package; the human pays the fab.
-- No monetisation, no advertising, no launch while the H-1B gate is on.
-  Adoption and waitlist only until after the India move (Feb–Mar 2027).
+- No monetisation, no advertising, no launch for now.
+  Adoption and waitlist only; the commercial layer is planned
+  for later.
 
 ## Docs
 
@@ -155,7 +156,7 @@ benchmark). Nothing here claims that coverage.
 - `benchmark/` — synthetic benchmark corpus v1: fixtures,
   hand-authored expectations, runner, measured results
 - `docs/PROVE_OR_KILL.md` — the 15–20 user test, kill/prove criteria
-- `docs/MONETIZATION.md` — the paid-later plan (designed now, off until after the India move)
+- `docs/MONETIZATION.md` — the paid-later plan (designed now, planned for later)
 - `docs/USER_RAMP.md` — how users actually arrive, from the other repos' lessons
 - `CONTRIBUTING.md` — where help is wanted, and what stays out of scope
 

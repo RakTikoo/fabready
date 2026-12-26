@@ -1,8 +1,8 @@
 # User ramp plan — FabReady
 
 Written 2026-12-18, from what Rakshit's other repos actually taught us.
-Gate status: H-1B gate ON — no advertising, no launch posts, no paid
-listings. Asking for help is not advertising (standing ruling). Every
+Status: no advertising, no launch posts, no paid listings —
+the commercial layer is designed only and stays off for now. Asking for help is not advertising (standing ruling). Every
 public-facing post below is drafted first and goes out only on
 Rakshit's go-ahead, with the count stated.
 
@@ -45,7 +45,7 @@ KiCad Preflight 0 stars / 4 forks / 11 issues+PRs, FabReady 0 / 0 / 0.
 
 visitors/clones → local runs / Action uses → **test boards submitted**
 → boards ordered on FabReady's package → first-pass EQ passes →
-would-pay answers → (post-India) paying users.
+would-pay answers → (later phase) paying users.
 Stars/forks are reported but never treated as the score — the
 portfolio's fork count is mostly habitual mass-forkers (checked
 before ever being celebrated).
@@ -93,7 +93,7 @@ The ramp's centre of gravity. Drafted first, posted only on his word:
   KiCad users trust measured comparisons; needs his go-ahead (it is a
   public claim, not a post).
 
-### Phase D — Launch (locked until after the India move)
+### Phase D — Launch (planned for a later phase)
 Show HN, Hackaday, Product Hunt, r/KiCad launch post, EEVblog — the
 whole Jan-2027-style launch stack that the gate paused for Preflight.
 Drafts can be prepared; nothing goes out. This phase starts the same
@@ -107,4 +107,4 @@ charge.
 | End of Dec 2026 | Shelf complete (Phase A) |
 | Jan 2027 | Tester recruitment + prove-or-kill verdict — only if Phase B is reopened by Rakshit; otherwise engine hardening continues |
 | Feb 2027 | ≥3 repeat users (second board through FabReady); PCM submitted if plugin ready |
-| Switch-on (post-move) | First 10 paying packages within a month of Phase D |
+| Switch-on (later phase) | First 10 paying packages within a month of Phase D |

@@ -1,8 +1,8 @@
 # Monetization plan — designed now, switched on later
 
-**Status: DESIGN ONLY. Nothing is charged, advertised, or sold while the
-H-1B gate is on. The switch-on point is after the move to India
-(Feb–Mar 2027), with the business set up there first.**
+**Status: DESIGN ONLY. Nothing is charged, advertised, or sold for
+now. The switch-on point is a later phase, with the business set
+up first.**
 
 ## The split (open core)
 
@@ -48,19 +48,21 @@ fixes that.
 
 ## Timeline
 
-1. **Now → India move:** build, benchmark publicly, prove-or-kill user
+1. **Now → switch-on:** build, benchmark publicly, prove-or-kill user
    test (free), waitlist only. No prices shown, no payment links.
-2. **Switch-on (post-move, business entity + payment rails in place):**
+2. **Switch-on (a later phase, business entity + payment rails
+   in place):**
    hosted layer launches with per-package pricing first (simplest to
    charge for, closest to the outcome), subscription second. Hosting
    costs at this point are a small VPS (~$5–10/mo) plus a domain
    (~$10–15/yr); Rakshit approved that scale of fee on 2026-12-18 —
    "small fee is ok if it scales" — i.e. spend stays proportional to
    paying usage, and nothing is bought before switch-on. Costs should
-   be bought at India pricing where a service offers it (hosting,
-   payment processing, tooling — Rakshit's note, 2026-12-18): customers
-   are global and pay the USD prices above, while the cost base sits in
-   India, which widens the margin instead of shrinking it.
+   be bought at the lowest regional pricing a service offers
+   (hosting, payment processing, tooling — Rakshit's note,
+   2026-12-18): customers are global and pay the USD prices
+   above, while a low cost base widens the margin instead of
+   shrinking it.
 3. **After first paying cohort:** team tier, second fab (PCBWay),
    SkillSentry's paid remediation tier reuses the same hosted/billing
    base — the five builds share one commercial chassis.

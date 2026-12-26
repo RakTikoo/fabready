@@ -8,9 +8,9 @@ removes. An item that cannot name its pain is cut or marked
 
 Phases: **built** (in the repo today) · **next** (designed, in the
 build sequence) · **later** (designed or clearly implied, not yet
-sequenced) · **hosted-layer** (paid layer, design only — H-1B gate:
-nothing monetised, advertised, or launched now; switch-on only after
-the India move, business set up there first).
+sequenced) · **hosted-layer** (paid layer, design only:
+nothing monetised, advertised, or launched now; switch-on is
+planned for a later phase).
 
 Grounding: SPEC.md, docs/TOP5_FIXES.md, docs/ARCHITECTURE.md,
 docs/BENCHMARK.md, docs/MONETIZATION.md, docs/USER_RAMP.md, and the
@@ -285,7 +285,7 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   release. (Publishing results is public-facing → Rakshit's
   go-ahead, per BENCHMARK honesty rules.)
 
-## 6. Hosted layer (design only — H-1B gate)
+## 6. Hosted layer (design only — planned for later)
 
 ### 33. Hosted runs — **hosted-layer**
 - **Pain:** installing Python + KiCad tooling to get one board
@@ -336,7 +336,7 @@ research reports of 2026-12-18 (defensible niches) and 2026-12-19
   business, it's a demo; downtime during someone's order window is
   a trust event.
 - **Why:** standard company plumbing, designed now so switch-on
-  isn't blocked on it; costs bought at India pricing where offered
+  isn't blocked on it; costs bought at the lowest regional pricing where offered
   (MONETIZATION timeline).
 
 ## 7. Speculative (kept, but marked — no pain proven yet)

@@ -9,7 +9,7 @@ existing users, KiCad forums, and r/KiCad — with one ask:
 > Run it on the board you are about to order.
 
 Recruitment posts are public-facing → drafted locally, posted only on
-Rakshit's go-ahead. No advertising, no paid promotion (H-1B gate).
+Rakshit's go-ahead. No advertising, no paid promotion.
 
 ## Kill criteria (2–3 weeks from first user run)
 

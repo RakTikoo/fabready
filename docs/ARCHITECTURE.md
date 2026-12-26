@@ -33,7 +33,7 @@ KiCad project ──┬─ KiCad plugin (PCM) ──┐
 
 - PCM package skeleton mirroring kicad-preflight's (`pcm/` there):
   id `com.github.RakTikoo.fabready` (name to confirm before any
-  submission — nothing is submitted under the H-1B gate).
+  submission — nothing is submitted yet).
 - In-KiCad flow: "Fix & Package" button → runs the same pipeline on a
   saved copy → shows the diff in a dialog → user accepts per fix class
   → package written to `fabready-out/`.

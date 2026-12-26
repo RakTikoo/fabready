@@ -51,7 +51,7 @@ Every fix class carries: preconditions, a transformation, a verification
 step, and explicit abstain conditions. No class ships without adversarial
 tests proving the abstains fire (see BENCHMARK.md).
 
-## 4. Users and pricing (designed now, switched on after India move)
+## 4. Users and pricing (designed now, planned for later)
 
 - Who: indie hardware founders, Kickstarter creators, small hardware
   startups, university/makerspace labs — KiCad users about to order.
@@ -59,7 +59,7 @@ tests proving the abstains fire (see BENCHMARK.md).
   fab-ready board package. Comparables from the 2026-12-18 research:
   Flux $40–200/mo, DeepPCB $30/hr, ProtoFlow Pro $19.99/mo; one avoided
   respin ($95–230 landed + 1–2 weeks) pays for a year.
-- Until the move: free, waitlist/adoption only, H-1B guards apply —
+- Until switch-on: free, waitlist/adoption only —
   no advertising, launch posts, paid listings, or money enquiries
   answered (surface them to Rakshit unanswered).
 
