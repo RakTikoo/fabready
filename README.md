@@ -110,7 +110,7 @@ validated fab-ready package.
   Synthetic inputs only: the real-board corpus planned in
   `docs/BENCHMARK.md` is still not built, and nothing here claims
   its coverage.
-- 88 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 96 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of

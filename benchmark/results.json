@@ -386,7 +386,7 @@
   "cases_total": 24,
   "corpus": "fabready-benchmark",
   "corpus_version": 1,
-  "fabready_version": "0.2.1",
+  "fabready_version": "0.2.2",
   "python": "3.12.3",
-  "run_at": "2026-12-28T20:08:05+00:00"
+  "run_at": "2026-12-28T20:19:17+00:00"
 }

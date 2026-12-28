@@ -199,8 +199,8 @@ run added no repo tests; the harness lives in `realboard/`).
 
 ## Follow-up (2026-12-28, same day): Findings 1 and 3 fixed
 
-Both fixes were pushed to `main` on 2026-12-28 (commit `1144a68`);
-they are on `main` only, not yet in a published release. The
+Both fixes were pushed to `main` on 2026-12-28 (commit `1144a68`)
+and published in release 0.2.2 (2026-12-28). The
 pre-fix record is
 preserved as `REPORT-prefix.md` / `results-prefix.json` next to this
 file; `results.json` now holds the post-fix re-run.
