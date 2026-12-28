@@ -195,6 +195,55 @@ def _iter_project_files(project_dir):
         yield rel, path
 
 
+def _csv_looks_like_bom(path):
+    """True when a CSV's header row looks like a BOM header: a
+    designator/reference column plus at least one other BOM column
+    (quantity, value, footprint, MPN, LCSC, ...), judged with
+    Preflight's own header aliases so there is one source of truth
+    for what a BOM header is. Two near-misses are excluded by shape:
+    a CPL (Designator, Mid X, Mid Y, Layer, Rotation) has the
+    reference column but no other BOM column, and a KiCad position
+    file (Ref, Val, Package, PosX, PosY, ...) is recognised by its
+    position columns. Any read/parse problem means "not a BOM" —
+    discovery must never crash package mode over a stray CSV."""
+    try:
+        bom = preflight_bridge.bom_module()
+        aliases = bom._HEADER_ALIASES
+        others = set()
+        for key in ("qty", "value", "footprint", "mpn", "manufacturer",
+                    "lcsc", "description"):
+            others |= aliases[key]
+        with open(path, "r", encoding="utf-8", errors="replace",
+                  newline="") as fh:
+            for row in csv.reader(fh):
+                if not any((c or "").strip() for c in row):
+                    continue
+                header = {bom._norm_header(c) for c in row}
+                if header & {"posx", "posy", "midx", "midy"}:
+                    return False  # placement/position file, not a BOM
+                return bool(header & aliases["refs"]
+                            and header & others)
+    except (OSError, csv.Error):
+        return False
+    return False
+
+
+def _bom_candidates(project_dir, discovered):
+    """BOM CSV candidates for the package. Filename first: CSVs named
+    *bom*.csv (agent discovery's convention). When no CSV is named
+    that way, fall back to content — any project CSV whose header row
+    looks like a BOM header. Real projects ship layouts the filename
+    rule misses (esp-rust-board's BOM is ``bom/esp-rust-board.csv``:
+    no "bom" in the name, "bom" only in the folder); the 2026-12-28
+    real-board benchmark recorded package mode reporting such a
+    project incomplete for exactly this reason (Finding 3)."""
+    named = [rel for rel in discovered if agent_mode._is_bom_csv(rel)]
+    if named:
+        return named
+    return [rel for rel, path in _iter_project_files(project_dir)
+            if path.suffix.lower() == ".csv" and _csv_looks_like_bom(path)]
+
+
 def _fab_spec():
     return json.loads(FAB_SPEC_PATH.read_text(encoding="utf-8"))
 
@@ -341,8 +390,17 @@ def build_package(project_dir, out_dir=None, out_zip=None):
             {"layer": key, "path": str(rel), "size": path.stat().st_size})
 
     # --- BOM: the project's BOM, re-headed, values unchanged ----------
-    bom_rels = [rel for rel in discovered if agent_mode._is_bom_csv(rel)]
+    bom_rels = _bom_candidates(project_dir, discovered)
     bom_csv_text = None
+    bom_identical_copies = []
+    if len(bom_rels) > 1:
+        # Same rule as the Gerber layers above: byte-identical copies
+        # of one BOM (esp-rust-board ships its BOM at the project root
+        # AND in bom/) are one BOM; different content is an abstain.
+        blobs = {(project_dir / rel).read_bytes() for rel in bom_rels}
+        if len(blobs) == 1:
+            bom_identical_copies = [str(r) for r in bom_rels[1:]]
+            bom_rels = bom_rels[:1]
     if len(bom_rels) > 1:
         report["verdict"] = "abstain"
         report["reason"] = (
@@ -351,9 +409,9 @@ def build_package(project_dir, out_dir=None, out_zip=None):
             + ") — FabReady cannot tell which belongs to this order")
         return finish()
     if not bom_rels:
-        missing.append("BOM CSV (no *bom*.csv in the project — the "
-                       "package carries the project's BOM; export one "
-                       "from KiCad and re-run)")
+        missing.append("BOM CSV (no CSV with a BOM header row found in "
+                       "the project — the package carries the project's "
+                       "BOM; export one from KiCad and re-run)")
     else:
         bom_rel = bom_rels[0]
         bom = preflight_bridge.bom_module()
@@ -378,6 +436,8 @@ def build_package(project_dir, out_dir=None, out_zip=None):
         bom_csv_text = out.getvalue()
         report["bom"] = {"source": str(bom_rel), "rows": emitted,
                          "rows_without_lcsc": no_lcsc}
+        if bom_identical_copies:
+            report["bom"]["identical_copies"] = bom_identical_copies
         if emitted == 0:
             missing.append("BOM CSV has no rows with designators")
         if no_lcsc:

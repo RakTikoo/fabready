@@ -66,6 +66,57 @@ class AdversarialCplTest(unittest.TestCase):
         self.assertIn("DUPLICATE R1", cpl_fix.render_coverage_text(coverage))
 
 
+def _footprint_block_at(ref, x, y, uuid_suffix):
+    return (
+        "\t(footprint \"Resistor_SMD:R_0805_2012Metric\"\n"
+        "\t\t(layer \"F.Cu\")\n"
+        f"\t\t(uuid \"c000000{uuid_suffix}-0000-4000-8000-000000000001\")\n"
+        f"\t\t(at {x} {y})\n"
+        f"\t\t(property \"Reference\" \"{ref}\" (at 0 -2.2 0) "
+        "(layer \"F.SilkS\"))\n"
+        "\t\t(property \"Value\" \"330R\" (at 0 2.2 0) (layer \"F.Fab\"))\n"
+        "\t\t(attr smd)\n"
+        "\t\t(pad \"1\" smd rect (at -0.95 0) (size 1.1 1.3) "
+        "(layers \"F.Cu\") (net 0 \"\"))\n"
+        "\t\t(pad \"2\" smd rect (at 0.95 0) (size 1.1 1.3) "
+        "(layers \"F.Cu\") (net 0 \"\"))\n\t)\n")
+
+
+class MidYConventionTest(unittest.TestCase):
+    """Regression for the real-board benchmark's Finding 1 (2026-12-28):
+    the CPL Mid Y must be the stored board Y NEGATED — the KiCad
+    position-file convention JLCPCB expects. The synthetic corpus
+    originally expected the stored Y unchanged, encoding the same
+    pass-through assumption as the code, so the defect shipped
+    invisible until a real board's own .pos files were compared."""
+
+    def test_esp_rust_board_c1_row(self):
+        # Ground truth: esp-rust-board stores C1 at (151.4348, 90.6272)
+        # and its shipped placement/esp-rust-board-top-pos.csv carries
+        # PosX 151.434800, PosY -90.627200 for the same part.
+        cpl, coverage = cpl_fix.generate_cpl(
+            _board_with(_footprint_block_at("C1", "151.4348", "90.6272",
+                                            "1")),
+            offsets={})
+        rows = parse_cpl(cpl)
+        self.assertEqual(rows["C1"][1], "151.4348")   # Mid X unchanged
+        self.assertEqual(rows["C1"][2], "-90.6272")   # Mid Y negated
+        cov = [r for r in coverage["rows"] if r["ref"] == "C1"][0]
+        self.assertEqual(cov["mid_y"], -90.6272)
+
+    def test_negative_stored_y_flips_positive(self):
+        cpl, _ = cpl_fix.generate_cpl(
+            _board_with(_footprint_block_at("R1", "100", "-25.5", "2")),
+            offsets={})
+        self.assertEqual(parse_cpl(cpl)["R1"][2], "25.5000")
+
+    def test_zero_y_is_not_negative_zero(self):
+        cpl, _ = cpl_fix.generate_cpl(
+            _board_with(_footprint_block_at("R1", "100", "0", "3")),
+            offsets={})
+        self.assertEqual(parse_cpl(cpl)["R1"][2], "0.0000")
+
+
 class SyntheticBoardTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -97,16 +148,19 @@ class SyntheticBoardTest(unittest.TestCase):
 
     def test_bottom_side_footprint(self):
         # C1 on B.Cu: Layer Bottom, stored rotation 270 unchanged
-        # (KiCad stores bottom footprints pre-mirrored), position as stored.
+        # (KiCad stores bottom footprints pre-mirrored). Mid X as
+        # stored; Mid Y negated (KiCad position-file convention).
         self.assertEqual(self.rows["C1"][3], "Bottom")
         self.assertEqual(self.rows["C1"][4], "270")
         self.assertEqual(self.rows["C1"][1], "40.0000")
-        self.assertEqual(self.rows["C1"][2], "20.0000")
+        self.assertEqual(self.rows["C1"][2], "-20.0000")
         c1 = [f for f in self.coverage["flagged_unknowns"] if f["ref"] == "C1"][0]
         self.assertTrue(c1["polarised"])  # tantalum / CP_Elec
 
     def test_positions_and_top_layer(self):
-        self.assertEqual(self.rows["U1"][1:4], ["10.0000", "10.0000", "Top"])
+        # U1 stored at (10, 10): Mid X passes through, Mid Y is the
+        # stored Y negated (KiCad position-file convention).
+        self.assertEqual(self.rows["U1"][1:4], ["10.0000", "-10.0000", "Top"])
 
     def test_excluded_and_skipped_listed_not_emitted(self):
         excluded = {e["ref"]: e["reason"] for e in self.coverage["excluded"]}
@@ -130,7 +184,8 @@ class PreflightSampleBoardTest(unittest.TestCase):
         rows = parse_cpl(cpl)
         self.assertEqual(set(rows), {"J1", "R1", "D1", "D2", "SW1"})
         self.assertTrue(all(r[3] == "Top" for r in rows.values()))
-        self.assertEqual(rows["J1"][1:3], ["20.0000", "30.0000"])
+        # J1 stored at (20, 30): Mid Y is the stored Y negated.
+        self.assertEqual(rows["J1"][1:3], ["20.0000", "-30.0000"])
         # bundled offset table is empty: everything flagged, nothing rotated
         self.assertEqual(coverage["known_offset_pct"], 0.0)
         self.assertEqual(coverage["unknown_offset"], 5)

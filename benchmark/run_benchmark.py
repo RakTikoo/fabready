@@ -115,6 +115,15 @@ def run_cpl(case, tmp):
                                 for ref in exp["rotations"]}
         for ref, want in exp["rotations"].items():
             _check(failures, f"rotation[{ref}]", want, rotations.get(ref))
+    if "positions" in exp:
+        # [ref, mid_x, mid_y] per emitted row, sorted so duplicate
+        # designators compare as a multiset. Mid Y is the stored board
+        # Y negated (KiCad position-file convention).
+        positions = sorted([r["ref"], r["mid_x"], r["mid_y"]]
+                           for r in cov["rows"])
+        actual["positions"] = positions
+        _check(failures, "positions",
+               sorted([list(p) for p in exp["positions"]]), positions)
     return actual, failures
 
 

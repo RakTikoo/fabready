@@ -22,6 +22,36 @@ bars below have not been measured against anything. The synthetic
 corpus does not satisfy this plan; it is the floor, not the
 benchmark.
 
+## Update (2026-12-28, working record — not published)
+
+A first real-board run exists in a scratch clone (`realboard/`
+harness + `REPORT.md` + `results.json`): the three Preflight-corpus
+boards (esp-rust-board, upsy-desky, piantor L/R) through CPL
+generation, outline analysis, the real esp BOM through the scrub,
+package mode on all three projects, and 60 mutation cases
+(20 CPL rotation scrambles, 20 outline gaps, 20 BOM mutations —
+all 60 met their pre-set expectations). Headline results: the CPL
+base rotation transform is verified against esp-rust-board's own
+KiCad position files (54/54 rotations match), but the same
+comparison found **CPL Mid Y is sign-flipped on every row** (stored
+board Y emitted unchanged; JLCPCB expects the position-file value)
+— a defect the synthetic corpus could not catch because its CPL
+expectations encode the same assumption. Bottom-side rotation
+remains unverified with a documented conflict (pass-through vs the
+`(180 − rot)` mirror in practitioner documentation); per-part
+offsets (issue #2) remain unverified by design. This addendum is a
+pointer to the working record, not a results publication.
+
+**Follow-up (2026-12-28, later the same day):** the Mid Y defect is
+fixed in the working tree of the same scratch clone (not pushed):
+Mid Y is now emitted as the stored Y negated, the synthetic corpus
+carries position expectations, and the re-run matches
+esp-rust-board's position files at Mid Y 54/54 (Rotation and Layer
+still 54/54; suite 96 tests OK; synthetic benchmark 24/24). The same
+follow-up fixed the package-mode BOM discovery gap (Finding 3:
+content-based discovery; the real esp BOM is now found). Detail in
+`realboard/REPORT.md`, "Follow-up" section.
+
 ## Alternatives compared
 
 | System | Shape | What we compare on |

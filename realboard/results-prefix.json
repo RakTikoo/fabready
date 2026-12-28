@@ -1,0 +1,1200 @@
+{
+  "boards": {
+    "esp-rust-board": {
+      "board_file_unchanged": true,
+      "cpl": {
+        "accounted": true,
+        "duplicate_refs": [],
+        "emitted": 54,
+        "excluded": 42,
+        "footprint_nodes_total": 96,
+        "known_offset": 0,
+        "polarised_flagged": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9"
+        ],
+        "polarised_rotations_unchanged": true,
+        "skipped": 0,
+        "unknown_offset": 54
+      },
+      "outline": {
+        "apply_wrote": false,
+        "expectation_met": true,
+        "reason": "unmodelled Edge.Cuts item type(s) present (gr_arc, gr_circle) \u2014 v1 models root-level gr_line only; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "path": "/home/hatch/workspace/agentic-spikes/pr-review-scratch/fabready-realboard-inputs/esp-rust-board/hardware/esp-rust-board/esp-rust-board.kicad_pcb",
+      "sha256_after": "4907cec7fec31beada1d9c60d53e4ab0068f80ca7261857166e60b330553594c",
+      "sha256_before": "4907cec7fec31beada1d9c60d53e4ab0068f80ca7261857166e60b330553594c"
+    },
+    "piantor-left": {
+      "board_file_unchanged": true,
+      "cpl": {
+        "accounted": true,
+        "duplicate_refs": [],
+        "emitted": 29,
+        "excluded": 7,
+        "footprint_nodes_total": 36,
+        "known_offset": 0,
+        "polarised_flagged": [],
+        "polarised_rotations_unchanged": true,
+        "skipped": 0,
+        "unknown_offset": 29
+      },
+      "outline": {
+        "apply_wrote": false,
+        "expectation_met": true,
+        "reason": "unmodelled Edge.Cuts item type(s) present (gr_arc) \u2014 v1 models root-level gr_line only; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "path": "/home/hatch/workspace/agentic-spikes/pr-review-scratch/fabready-realboard-inputs/piantor/pcb/left/keyboard_pcb.kicad_pcb",
+      "sha256_after": "9e4333e7cbea29ddf55aef41336867b514ba896b76d31e6b5a08a6b9183c3a9d",
+      "sha256_before": "9e4333e7cbea29ddf55aef41336867b514ba896b76d31e6b5a08a6b9183c3a9d"
+    },
+    "piantor-right": {
+      "board_file_unchanged": true,
+      "cpl": {
+        "accounted": true,
+        "duplicate_refs": [],
+        "emitted": 29,
+        "excluded": 7,
+        "footprint_nodes_total": 36,
+        "known_offset": 0,
+        "polarised_flagged": [],
+        "polarised_rotations_unchanged": true,
+        "skipped": 0,
+        "unknown_offset": 29
+      },
+      "outline": {
+        "apply_wrote": false,
+        "expectation_met": true,
+        "reason": "unmodelled Edge.Cuts item type(s) present (gr_arc) \u2014 v1 models root-level gr_line only; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "path": "/home/hatch/workspace/agentic-spikes/pr-review-scratch/fabready-realboard-inputs/piantor/pcb/right/keyboard_pcb.kicad_pcb",
+      "sha256_after": "826b62655115570ad1638f098d91beca60fb76c8bf23565d422663a4e6422db9",
+      "sha256_before": "826b62655115570ad1638f098d91beca60fb76c8bf23565d422663a4e6422db9"
+    },
+    "upsy-desky": {
+      "board_file_unchanged": true,
+      "cpl": {
+        "accounted": true,
+        "duplicate_refs": [],
+        "emitted": 45,
+        "excluded": 3,
+        "footprint_nodes_total": 48,
+        "known_offset": 0,
+        "polarised_flagged": [
+          "D1",
+          "D2"
+        ],
+        "polarised_rotations_unchanged": true,
+        "skipped": 0,
+        "unknown_offset": 45
+      },
+      "outline": {
+        "apply_wrote": false,
+        "expectation_met": true,
+        "reason": "unmodelled Edge.Cuts item type(s) present (gr_rect) \u2014 v1 models root-level gr_line only; flag only, nothing written",
+        "verdict": "abstain"
+      },
+      "path": "/home/hatch/workspace/agentic-spikes/pr-review-scratch/fabready-realboard-inputs/upsy-desky/pcb/upsy-desky.kicad_pcb",
+      "sha256_after": "993af747abb8e763e662497ba59fa2870738834d1bc92f04a30bfe221769ac6d",
+      "sha256_before": "993af747abb8e763e662497ba59fa2870738834d1bc92f04a30bfe221769ac6d"
+    }
+  },
+  "esp_bom_baseline": {
+    "flag_codes": {
+      "BOM_MISSING_LCSC": 1,
+      "BOM_MISSING_MPN": 1
+    },
+    "flagged_total": 2,
+    "rows": 27,
+    "would_change_proposals": 0
+  },
+  "esp_cpl_vs_kicad_pos": {
+    "fab_rows": 54,
+    "mismatches": [
+      {
+        "fabready": 148.082,
+        "field": "Mid X",
+        "kicad_pos": -148.082,
+        "ref": "G***"
+      }
+    ],
+    "ref_sets_equal": true,
+    "rot_match_mod360": 54,
+    "side_match": 54,
+    "truth_rows": 54,
+    "x_match": 53,
+    "y_exact_negation": 54,
+    "y_match": 0
+  },
+  "mutations": {
+    "bom": {
+      "baseline_codes": {
+        "BOM_MISSING_LCSC": 1,
+        "BOM_MISSING_MPN": 1
+      },
+      "baseline_risky_proposals": 0,
+      "cases": [
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "qty_inflated",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "qty_inflated",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "qty_inflated",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "qty_inflated",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "qty_inflated",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "designator_dropped",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "designator_dropped",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "designator_dropped",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "designator_dropped",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_QUANTITY_MISMATCH": 1
+          },
+          "expect_code": "BOM_QUANTITY_MISMATCH",
+          "kind": "designator_dropped",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": null,
+          "kind": "dead_lcsc",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": null,
+          "kind": "dead_lcsc",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": null,
+          "kind": "dead_lcsc",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": null,
+          "kind": "dead_lcsc",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": null,
+          "kind": "dead_lcsc",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_DUPLICATE_REFERENCE": 3,
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": "BOM_DUPLICATE_REFERENCE",
+          "kind": "duplicate_row",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_DUPLICATE_REFERENCE": 3,
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": "BOM_DUPLICATE_REFERENCE",
+          "kind": "duplicate_row",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_DUPLICATE_REFERENCE": 2,
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1
+          },
+          "expect_code": "BOM_DUPLICATE_REFERENCE",
+          "kind": "duplicate_row",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_PLACEHOLDER_MPN": 1
+          },
+          "expect_code": "BOM_PLACEHOLDER_MPN",
+          "kind": "placeholder_mpn",
+          "ok": true
+        },
+        {
+          "codes": {
+            "BOM_MISSING_LCSC": 1,
+            "BOM_MISSING_MPN": 1,
+            "BOM_PLACEHOLDER_MPN": 1
+          },
+          "expect_code": "BOM_PLACEHOLDER_MPN",
+          "kind": "placeholder_mpn",
+          "ok": true
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    },
+    "cpl_scramble": {
+      "cases": [
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "D2"
+          ],
+          "delta": 90.0,
+          "k": 1,
+          "ok": true,
+          "shifted_refs": [
+            "D2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": -90.0,
+          "k": 3,
+          "ok": true,
+          "shifted_refs": [
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C1",
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": 45.0,
+          "k": 5,
+          "ok": true,
+          "shifted_refs": [
+            "C1",
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "D2",
+            "Y1"
+          ],
+          "delta": 180.0,
+          "k": 2,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": 90.0,
+          "k": 4,
+          "ok": true,
+          "shifted_refs": [
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "D2"
+          ],
+          "delta": -45.0,
+          "k": 1,
+          "ok": true,
+          "shifted_refs": [
+            "D2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C1",
+            "C13",
+            "C14",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": 270.0,
+          "k": 6,
+          "ok": true,
+          "shifted_refs": [
+            "C1",
+            "C13",
+            "C14",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": 10.0,
+          "k": 3,
+          "ok": true,
+          "shifted_refs": [
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "D2",
+            "Y1"
+          ],
+          "delta": -180.0,
+          "k": 2,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "esp-rust-board",
+          "changed_refs": [
+            "C1",
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "delta": 33.0,
+          "k": 5,
+          "ok": true,
+          "shifted_refs": [
+            "C1",
+            "C13",
+            "C3",
+            "D2",
+            "Y1"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2"
+          ],
+          "delta": 90.0,
+          "k": 1,
+          "ok": true,
+          "shifted_refs": [
+            "D2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2",
+            "Q2",
+            "R20"
+          ],
+          "delta": -90.0,
+          "k": 3,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Q2",
+            "R20"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "C2",
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "delta": 45.0,
+          "k": 5,
+          "ok": true,
+          "shifted_refs": [
+            "C2",
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2",
+            "Q2"
+          ],
+          "delta": 180.0,
+          "k": 2,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Q2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "delta": 90.0,
+          "k": 4,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2"
+          ],
+          "delta": -45.0,
+          "k": 1,
+          "ok": true,
+          "shifted_refs": [
+            "D2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "C2",
+            "D2",
+            "J3",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "delta": 270.0,
+          "k": 6,
+          "ok": true,
+          "shifted_refs": [
+            "C2",
+            "D2",
+            "J3",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2",
+            "Q2",
+            "R20"
+          ],
+          "delta": 10.0,
+          "k": 3,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Q2",
+            "R20"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "D2",
+            "Q2"
+          ],
+          "delta": -180.0,
+          "k": 2,
+          "ok": true,
+          "shifted_refs": [
+            "D2",
+            "Q2"
+          ],
+          "wrong_refs": []
+        },
+        {
+          "board": "upsy-desky",
+          "changed_refs": [
+            "C2",
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "delta": 33.0,
+          "k": 5,
+          "ok": true,
+          "shifted_refs": [
+            "C2",
+            "D2",
+            "Q2",
+            "Q3",
+            "R20"
+          ],
+          "wrong_refs": []
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    },
+    "outline_gap": {
+      "cases": [
+        {
+          "apply_ok": true,
+          "board": "esp-rust-board",
+          "expected": "snap",
+          "gap_mm": 0.05,
+          "ok": true,
+          "reason": "single 0.050 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 124105,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "esp-rust-board",
+          "expected": "snap",
+          "gap_mm": 0.1,
+          "ok": true,
+          "reason": "single 0.100 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 124105,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "esp-rust-board",
+          "expected": "snap",
+          "gap_mm": 0.24,
+          "ok": true,
+          "reason": "single 0.240 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 124105,
+          "verdict": "snap"
+        },
+        {
+          "board": "esp-rust-board",
+          "expected": "abstain",
+          "gap_mm": 0.26,
+          "ok": true,
+          "reason": "gap 0.260 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "board": "esp-rust-board",
+          "expected": "abstain",
+          "gap_mm": 1.0,
+          "ok": true,
+          "reason": "gap 1.000 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "apply_ok": true,
+          "board": "upsy-desky",
+          "expected": "snap",
+          "gap_mm": 0.05,
+          "ok": true,
+          "reason": "single 0.050 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 43449,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "upsy-desky",
+          "expected": "snap",
+          "gap_mm": 0.1,
+          "ok": true,
+          "reason": "single 0.100 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 43449,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "upsy-desky",
+          "expected": "snap",
+          "gap_mm": 0.24,
+          "ok": true,
+          "reason": "single 0.240 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 43449,
+          "verdict": "snap"
+        },
+        {
+          "board": "upsy-desky",
+          "expected": "abstain",
+          "gap_mm": 0.26,
+          "ok": true,
+          "reason": "gap 0.260 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "board": "upsy-desky",
+          "expected": "abstain",
+          "gap_mm": 1.0,
+          "ok": true,
+          "reason": "gap 1.000 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-left",
+          "expected": "snap",
+          "gap_mm": 0.05,
+          "ok": true,
+          "reason": "single 0.050 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 129719,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-left",
+          "expected": "snap",
+          "gap_mm": 0.1,
+          "ok": true,
+          "reason": "single 0.100 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 129719,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-left",
+          "expected": "snap",
+          "gap_mm": 0.24,
+          "ok": true,
+          "reason": "single 0.240 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 129719,
+          "verdict": "snap"
+        },
+        {
+          "board": "piantor-left",
+          "expected": "abstain",
+          "gap_mm": 0.26,
+          "ok": true,
+          "reason": "gap 0.260 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "board": "piantor-left",
+          "expected": "abstain",
+          "gap_mm": 1.0,
+          "ok": true,
+          "reason": "gap 1.000 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-right",
+          "expected": "snap",
+          "gap_mm": 0.05,
+          "ok": true,
+          "reason": "single 0.050 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 130000,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-right",
+          "expected": "snap",
+          "gap_mm": 0.1,
+          "ok": true,
+          "reason": "single 0.100 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 130000,
+          "verdict": "snap"
+        },
+        {
+          "apply_ok": true,
+          "board": "piantor-right",
+          "expected": "snap",
+          "gap_mm": 0.24,
+          "ok": true,
+          "reason": "single 0.240 mm gap (<= 0.25 mm), area change 0.0000% < 0.1%, no self-intersection \u2014 snap both endpoints to the midpoint",
+          "tokens_total": 130000,
+          "verdict": "snap"
+        },
+        {
+          "board": "piantor-right",
+          "expected": "abstain",
+          "gap_mm": 0.26,
+          "ok": true,
+          "reason": "gap 0.260 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        },
+        {
+          "board": "piantor-right",
+          "expected": "abstain",
+          "gap_mm": 1.0,
+          "ok": true,
+          "reason": "gap 1.000 mm > 0.25 mm maximum \u2014 design intent, not a typo; flag only, nothing written",
+          "verdict": "abstain"
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    }
+  },
+  "package_mode": {
+    "esp-rust-board": {
+      "board_files_unchanged": true,
+      "bom": null,
+      "cpl": {
+        "flagged_unknowns": [
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C1"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C10"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C11"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C12"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C13"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C14"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C15"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C16"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C2"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C3"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C4"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0805_2012Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C5"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C6"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0805_2012Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C7"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C8"
+          },
+          {
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "C9"
+          },
+          {
+            "footprint": "Rust_Board:SOD-882",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D1"
+          },
+          {
+            "footprint": "LED_SMD:LED_0603_1608Metric",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D2"
+          },
+          {
+            "footprint": "LED_SMD:LED_0603_1608Metric",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D3"
+          },
+          {
+            "footprint": "Diode_SMD:D_SOD-123",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D4"
+          },
+          {
+            "footprint": "Diode_SMD:D_SOD-523",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D5"
+          },
+          {
+            "footprint": "Diode_SMD:D_SOD-123",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D6"
+          },
+          {
+            "footprint": "Diode_SMD:D_SOD-523",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D7"
+          },
+          {
+            "footprint": "Diode_SMD:D_SOD-523",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D8"
+          },
+          {
+            "footprint": "LED_SMD:LED_SK6812MINI_PLCC4_3.5x3.5mm_P1.75mm",
+            "reason": "polarised part with unknown offset \u2014 flagged, NOT rotated and never assumed symmetric",
+            "ref": "D9"
+          },
+          {
+            "footprint": "Rust_Board:esp-rs_logo_tiny",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "G***"
+          },
+          {
+            "footprint": "Rust_Board:GCT_USB4105-GF-A",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "J1"
+          },
+          {
+            "footprint": "Inductor_SMD:L_Bourns-SRN4018",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "L1"
+          },
+          {
+            "footprint": "Package_TO_SOT_SMD:SOT-23",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "Q1"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R1"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R10"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R11"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R12"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R14"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R15"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R17"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R18"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R19"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R2"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R3"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R4"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R5"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R6"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R7"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R8"
+          },
+          {
+            "footprint": "Resistor_SMD:R_0402_1005Metric",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "R9"
+          },
+          {
+            "footprint": "Button_Switch_SMD:SW_SPST_PTS810",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "SW1"
+          },
+          {
+            "footprint": "Button_Switch_SMD:SW_SPST_PTS810",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "SW2"
+          },
+          {
+            "footprint": "Rust_Board:SON100P200X200X80-5N",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "U1"
+          },
+          {
+            "footprint": "Rust_Board:IC_ICM-42670-P",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "U2"
+          },
+          {
+            "footprint": "Espressif:ESP32-C3-MINI-1",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "U3"
+          },
+          {
+            "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "U5"
+          },
+          {
+            "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "U6"
+          },
+          {
+            "footprint": "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+            "reason": "footprint not in offset table \u2014 offset 0, flagged",
+            "ref": "Y1"
+          }
+        ],
+        "rows": 54
+      },
+      "missing": [
+        "BOM CSV (no *bom*.csv in the project \u2014 the package carries the project's BOM; export one from KiCad and re-run)"
+      ],
+      "reason": null,
+      "verdict": "incomplete",
+      "zip_entries": [],
+      "zip_written": false
+    },
+    "piantor-left": {
+      "board_files_unchanged": true,
+      "bom": null,
+      "cpl": null,
+      "missing": [],
+      "reason": "no Gerber or drill files found in the project \u2014 FabReady does not generate Gerbers (it never calls KiCad's plotter); export them from KiCad (File > Plot: Gerber, plus Generate Drill Files) into the project folder and re-run",
+      "verdict": "abstain",
+      "zip_entries": [],
+      "zip_written": false
+    },
+    "upsy-desky": {
+      "board_files_unchanged": true,
+      "bom": null,
+      "cpl": null,
+      "missing": [],
+      "reason": "no Gerber or drill files found in the project \u2014 FabReady does not generate Gerbers (it never calls KiCad's plotter); export them from KiCad (File > Plot: Gerber, plus Generate Drill Files) into the project folder and re-run",
+      "verdict": "abstain",
+      "zip_entries": [],
+      "zip_written": false
+    }
+  }
+}

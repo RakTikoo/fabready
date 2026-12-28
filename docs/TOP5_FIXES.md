@@ -81,8 +81,11 @@ rotations failing EQ).
 - **Transform:** generate/regenerate the CPL from the board (positions
   from footprint data, never hand-parsed CSV edits), apply offsets,
   emit in the target fab's exact format (JLCPCB first: Designator,
-  Mid X, Mid Y, Layer, Rotation). Bottom-side mirroring follows KiCad's
-  own convention (footprints stored pre-mirrored).
+  Mid X, Mid Y, Layer, Rotation). Mid X is the stored X; Mid Y is the
+  stored Y negated (KiCad's position-file convention — verified
+  against esp-rust-board's shipped .pos files, 54/54, 2026-12-28).
+  Bottom-side mirroring follows KiCad's own convention (footprints
+  stored pre-mirrored).
 - **Verify:** CPL re-validated by Preflight (all board parts present,
   no unknown/duplicate refs); rotation table coverage % reported;
   a rotation visual-check sheet (per-footprint orientation markers)

@@ -117,6 +117,28 @@
           "U1"
         ],
         "footprints_emitted": 4,
+        "positions": [
+          [
+            "C1",
+            40.0,
+            -20.0
+          ],
+          [
+            "D1",
+            30.0,
+            -10.0
+          ],
+          [
+            "R1",
+            20.0,
+            -10.0
+          ],
+          [
+            "U1",
+            10.0,
+            -10.0
+          ]
+        ],
         "skipped": 0,
         "unknown_offset": 4,
         "with_known_offset": 0
@@ -140,6 +162,18 @@
           "R1"
         ],
         "footprints_emitted": 2,
+        "positions": [
+          [
+            "R1",
+            20.0,
+            -10.0
+          ],
+          [
+            "R1",
+            25.0,
+            -15.0
+          ]
+        ],
         "skipped": 1,
         "unknown_offset": 2,
         "with_known_offset": 0
@@ -155,6 +189,13 @@
         "excluded_refs": [],
         "flagged_refs": [],
         "footprints_emitted": 1,
+        "positions": [
+          [
+            "U1",
+            10.0,
+            -10.0
+          ]
+        ],
         "rotations": {
           "U1": 180.0
         },
@@ -345,7 +386,7 @@
   "cases_total": 24,
   "corpus": "fabready-benchmark",
   "corpus_version": 1,
-  "fabready_version": "0.2.0",
+  "fabready_version": "0.2.1",
   "python": "3.12.3",
-  "run_at": "2026-12-23T05:05:01+00:00"
+  "run_at": "2026-12-28T20:08:05+00:00"
 }

@@ -15,10 +15,21 @@ explicitly: they are never assumed symmetric.
 
 KiCad stores bottom-side footprints pre-mirrored with board-absolute
 pad orientations (Preflight project.py, verified there empirically),
-so Mid X / Mid Y and the stored rotation pass through unchanged; the
-only change FabReady ever makes to a rotation is adding a *known*
-table offset. Layer is reported as Top/Bottom from the footprint's
-copper side (F.* -> Top, B.* -> Bottom).
+so Mid X and the stored rotation pass through unchanged; the only
+change FabReady ever makes to a rotation is adding a *known* table
+offset. Layer is reported as Top/Bottom from the footprint's copper
+side (F.* -> Top, B.* -> Bottom).
+
+Mid Y is the exception: it is the NEGATION of the stored board Y.
+KiCad's board Y axis points down, but its position (.pos) files carry
+-Y, and JLCPCB's published KiCad workflow takes the .pos file with
+only the headers renamed (PosY -> Mid Y), so the CPL must carry the
+position-file value, not the stored one. Verified against
+esp-rust-board's own shipped position files (real-board benchmark,
+2026-12-28): the stored Y was the exact negation of the expected
+Mid Y on 54/54 rows — before this fix, every emitted Mid Y was
+sign-flipped and a CPL would have placed every part mirrored across
+the X axis.
 
 Footprints marked ``board_only`` or ``exclude_from_pos_files`` are not
 emitted (they are not placed parts — Preflight's convention); they are
@@ -182,7 +193,9 @@ def generate_cpl(text, offsets_path=None, offsets=None):
     Returns (cpl_csv_text, coverage_dict). Rotation in the CPL is the
     stored rotation plus the table offset (mod 360) when the footprint
     is in the table; otherwise the stored rotation, unchanged, with the
-    footprint flagged in coverage['flagged_unknowns'].
+    footprint flagged in coverage['flagged_unknowns']. Mid X is the
+    stored X; Mid Y is the stored Y negated (the KiCad position-file
+    convention JLCPCB expects — see the module docstring).
     """
     if offsets is None:
         offsets, table_meta = load_offsets(offsets_path)
@@ -212,10 +225,14 @@ def generate_cpl(text, offsets_path=None, offsets=None):
         # Not %g: that rounds to 6 significant digits and would emit a
         # stored 359.999999 as "360" (adversarial review Minor-1).
         rotation_text = f"{rotation:.6f}".rstrip("0").rstrip(".")
-        writer.writerow([fp.ref, f"{fp.x:.4f}", f"{fp.y:.4f}", fp.layer,
+        # Mid Y follows the KiCad position-file convention: the stored
+        # board Y negated (see module docstring). `if fp.y` also keeps
+        # a stored 0 from being emitted as "-0.0000".
+        mid_y = -fp.y if fp.y else 0.0
+        writer.writerow([fp.ref, f"{fp.x:.4f}", f"{mid_y:.4f}", fp.layer,
                          rotation_text])
         rows.append({"ref": fp.ref, "footprint": fp.name, "value": fp.value,
-                     "mid_x": fp.x, "mid_y": fp.y, "layer": fp.layer,
+                     "mid_x": fp.x, "mid_y": mid_y, "layer": fp.layer,
                      "stored_rotation": fp.rotation, "offset_applied": applied,
                      "offset_known": is_known, "offset_key": matched_key,
                      "rotation": rotation, "polarised": fp.polarised,

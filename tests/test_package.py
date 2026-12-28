@@ -206,6 +206,83 @@ class PackageIncompleteTest(unittest.TestCase):
                             report["missing"])
             self.assertFalse(zip_path(project).exists())
 
+    def test_non_bom_csvs_are_not_a_bom(self):
+        # A notes CSV and a CPL-shaped CSV (Designator column but no
+        # other BOM column) must not be picked up as the BOM.
+        with tempfile.TemporaryDirectory() as tmp:
+            project = make_project(tmp, closed_board(), bom=None)
+            (project / "notes.csv").write_text(
+                "Note,Text\nrev A,first spin\n", encoding="utf-8")
+            (project / "cpl.csv").write_text(
+                "Designator,Mid X,Mid Y,Layer,Rotation\n"
+                "U1,10.0000,-10.0000,Top,90\n", encoding="utf-8")
+            report = package_mode.build_package(project)
+            self.assertEqual(report["verdict"], "incomplete")
+            self.assertTrue(any("BOM" in m for m in report["missing"]),
+                            report["missing"])
+            self.assertFalse(zip_path(project).exists())
+
+
+class PackageBomDiscoveryTest(unittest.TestCase):
+    """Finding 3 (real-board benchmark, 2026-12-28): a BOM whose
+    filename does not contain "bom" — esp-rust-board ships
+    bom/esp-rust-board.csv — is discovered by its header row."""
+
+    def test_bom_found_by_content_not_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = make_project(tmp, closed_board(), bom=None)
+            bom_dir = project / "bom"
+            bom_dir.mkdir()
+            (bom_dir / "board-parts.csv").write_text(BOM_OK,
+                                                     encoding="utf-8")
+            report = package_mode.build_package(project)
+            self.assertEqual(report["verdict"], "ready")
+            self.assertEqual(report["bom"]["source"],
+                             str(Path("bom") / "board-parts.csv"))
+            self.assertTrue(zip_path(project).exists())
+
+    def test_two_content_boms_abstain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = make_project(tmp, closed_board(), bom=None)
+            (project / "parts-a.csv").write_text(BOM_OK, encoding="utf-8")
+            (project / "parts-b.csv").write_text(
+                BOM_OK.replace("C12345", "C99999"), encoding="utf-8")
+            report = package_mode.build_package(project)
+            self.assertEqual(report["verdict"], "abstain")
+            self.assertIn("multiple BOM CSVs", report["reason"])
+            self.assertFalse(zip_path(project).exists())
+
+    def test_identical_bom_copies_are_one_bom(self):
+        # esp-rust-board ships the same BOM at the project root and in
+        # bom/: byte-identical copies are one BOM, not an abstain.
+        with tempfile.TemporaryDirectory() as tmp:
+            project = make_project(tmp, closed_board(), bom=None)
+            (project / "parts.csv").write_text(BOM_OK, encoding="utf-8")
+            bom_dir = project / "bom"
+            bom_dir.mkdir()
+            (bom_dir / "parts-copy.csv").write_text(BOM_OK,
+                                                    encoding="utf-8")
+            report = package_mode.build_package(project)
+            self.assertEqual(report["verdict"], "ready")
+            self.assertEqual(report["bom"]["source"],
+                             str(Path("bom") / "parts-copy.csv"))
+            self.assertEqual(report["bom"]["identical_copies"],
+                             ["parts.csv"])
+
+    def test_position_file_is_not_a_bom(self):
+        # A KiCad .pos CSV (Ref + Package columns, but PosX/PosY
+        # position columns) must not be mistaken for a BOM.
+        with tempfile.TemporaryDirectory() as tmp:
+            project = make_project(tmp, closed_board(), bom=None)
+            (project / "board-top-pos.csv").write_text(
+                "Ref,Val,Package,PosX,PosY,Rot,Side\n"
+                "U1,NE555,SOIC-8,10.0,-10.0,90,top\n", encoding="utf-8")
+            report = package_mode.build_package(project)
+            self.assertEqual(report["verdict"], "incomplete")
+            self.assertTrue(any("BOM" in m for m in report["missing"]),
+                            report["missing"])
+            self.assertFalse(zip_path(project).exists())
+
 
 class PackageAbstainTest(unittest.TestCase):
     def test_no_gerbers_clean_abstain(self):
