@@ -43,7 +43,8 @@ offsets (issue #2) remain unverified by design. This addendum is a
 pointer to the working record, not a results publication.
 
 **Follow-up (2026-12-28, later the same day):** the Mid Y defect is
-fixed in the working tree of the same scratch clone (not pushed):
+fixed and pushed to `main` (commit `1144a68`, 2026-12-28; on `main`
+only, not yet in a published release):
 Mid Y is now emitted as the stored Y negated, the synthetic corpus
 carries position expectations, and the re-run matches
 esp-rust-board's position files at Mid Y 54/54 (Rotation and Layer

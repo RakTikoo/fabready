@@ -199,8 +199,9 @@ run added no repo tests; the harness lives in `realboard/`).
 
 ## Follow-up (2026-12-28, same day): Findings 1 and 3 fixed
 
-Both fixes are in this scratch clone's working tree, **not pushed**
-(the push gets a separate confirmation). The pre-fix record is
+Both fixes were pushed to `main` on 2026-12-28 (commit `1144a68`);
+they are on `main` only, not yet in a published release. The
+pre-fix record is
 preserved as `REPORT-prefix.md` / `results-prefix.json` next to this
 file; `results.json` now holds the post-fix re-run.
 
@@ -239,7 +240,8 @@ file; `results.json` now holds the post-fix re-run.
 
 1. ~~Fix Finding 1 (Mid Y sign) and re-run this benchmark; the
    synthetic corpus's CPL expectations need the same correction.~~
-   Done — see the follow-up section above (fix staged, not pushed).
+   Done — see the follow-up section above (fix pushed to `main`,
+   commit `1144a68`).
 2. Decide bottom-side rotation (mirror vs pass-through) from a real
    order or JLCPCB preview of a bottom-side part at a non-180°
    rotation — issue #2's evidence standard; then encode the verdict
