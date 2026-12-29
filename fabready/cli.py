@@ -6,6 +6,8 @@
     python -m fabready outline-snap BOARD.kicad_pcb
                            [--out NEW.kicad_pcb] [--json PATH]
     python -m fabready package PROJECT_DIR [--out ZIP] [--json PATH]
+    python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]
+                           [--json PATH]
 
 Exit codes follow Preflight's convention: 0 = ran (findings are data,
 not failures), 3 = usage error (unreadable input, missing engine,
@@ -26,6 +28,7 @@ from pathlib import Path
 from . import agent as agent_mode
 from . import package as package_mode
 from . import preflight_bridge
+from . import quotes as quotes_mode
 from .fixes import bom_scrub, cpl_fix, outline_snap
 
 
@@ -142,6 +145,23 @@ def main(argv=None):
                             "<project>/fabready-out/<board>-fab-package.zip)")
     p_pkg.add_argument("--json", default=None, help="also write JSON report here")
 
+    p_quotes = sub.add_parser(
+        "quotes",
+        help="compare supplier quote/cart files (LCSC, DigiKey, "
+             "Mouser exports) against the BOM: per-line prices as "
+             "given in the files, cheapest marked, missing lines and "
+             "substituted part numbers flagged (report-only, "
+             "docs/QUOTES_SPEC.md)")
+    p_quotes.add_argument("bom")
+    p_quotes.add_argument("quote_files", nargs="+",
+                          help="two or more supplier quote files, "
+                               "each from a different supplier "
+                               "(identified by content, not filename)")
+    p_quotes.add_argument("--boards", type=int, default=1,
+                          help="boards to build (quantities needed = "
+                               "BOM quantity x boards; default: 1)")
+    p_quotes.add_argument("--json", default=None, help="also write JSON report here")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "agent":
@@ -154,6 +174,12 @@ def main(argv=None):
             report = package_mode.build_package(args.project,
                                                 out_zip=args.out)
             sys.stdout.write(package_mode.render_text(report))
+            if args.json:
+                _write_json(args.json, report)
+        elif args.command == "quotes":
+            report = quotes_mode.compare_quote_files(
+                args.bom, args.quote_files, boards=args.boards)
+            sys.stdout.write(quotes_mode.render_text(report))
             if args.json:
                 _write_json(args.json, report)
         elif args.command == "bom-scrub":
