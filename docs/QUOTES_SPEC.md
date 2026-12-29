@@ -202,7 +202,21 @@ Prices are parsed with `Decimal` after stripping currency symbols
 and thousands separators; the raw string from the file is kept in
 the JSON beside every parsed value. A price that does not parse is
 shown raw and flagged `PRICE_UNPARSEABLE`, and the line takes no
-part in cheapest or totals. Currency is taken from the file where
+part in cheapest or totals.
+
+**Amendment (2026-12-28, adversarial bug check):** "does not parse"
+is wider than a `Decimal` failure. A parsed value that is not a
+usable price is refused the same way: non-finite values (`NaN`,
+`Infinity` — `Decimal` accepts both, and `NaN` then crashes every
+later comparison), negative prices, underscore numerals, and comma
+placements that are not US thousands grouping — a decimal comma
+(`1.234,56`, `12,34`) is ambiguous with grouping and is flagged,
+never silently read a thousand-fold wrong. The same check also
+made two parsing rules explicit: a file whose headers identify a
+format but which lacks a core column (supplier part number, MPN,
+quantity, unit price, extended price) is a usage error naming the
+missing column (§3), and integral counts written in float form by
+spreadsheet re-saves (`10.0`) parse as the integer they are. Currency is taken from the file where
 the file states it (header suffix such as `(USD)`, or a currency
 symbol in the price cells); otherwise it is `null` ("not stated").
 No conversion is ever done. Two different *stated* currencies among
