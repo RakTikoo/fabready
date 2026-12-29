@@ -1,6 +1,6 @@
 ---
 name: fabready
-description: Get a finished KiCad board ready to order from JLCPCB — scrub the BOM for missing or placeholder part numbers, generate the pick-and-place (CPL) file in JLCPCB format, snap a board outline that misses closing by a fraction of a millimetre, and assemble the validated fab package zip — fixing only the mechanical problems it can prove, on copies and never in place, and reporting the rest. Use when a fab house emails back about a BOM row, CPL rotations, or an open outline, or when preparing a KiCad project folder for a JLCPCB order. Not for designing or routing boards, not for generating Gerbers (it assembles and validates Gerbers you exported from KiCad), and not for placing the order — a human always orders.
+description: Get a finished KiCad board ready to order from JLCPCB — scrub the BOM for missing or placeholder part numbers, generate the pick-and-place (CPL) file in JLCPCB format, snap a board outline that misses closing by a fraction of a millimetre, assemble the validated fab package zip, and compare supplier quote files (LCSC, DigiKey, Mouser exports) against the BOM line by line — fixing only the mechanical problems it can prove, on copies and never in place, and reporting the rest. Use when a fab house emails back about a BOM row, CPL rotations, or an open outline, or when preparing a KiCad project folder for a JLCPCB order. Not for designing or routing boards, not for generating Gerbers (it assembles and validates Gerbers you exported from KiCad), and not for placing the order — a human always orders.
 license: MIT
 compatibility: Requires Python 3.10+ and pip, and a checkout of the KiCad Preflight engine (RakTikoo/kicad-preflight) pointed to by FABREADY_PREFLIGHT_SRC — without it the commands stop with a clear message; there is no fallback parser. Python standard library only; no network.
 ---
@@ -40,6 +40,7 @@ python -m fabready bom-scrub BOM.csv
 python -m fabready cpl BOARD.kicad_pcb
 python -m fabready outline-snap BOARD.kicad_pcb [--out NEW.kicad_pcb]
 python -m fabready package PROJECT_DIR [--out ZIP]
+python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]
 python -m fabready agent PROJECT_DIR [--out DIR]
 python -m fabready watch PROJECT_DIR [--interval SECONDS]
 ```
@@ -66,6 +67,17 @@ python -m fabready watch PROJECT_DIR [--interval SECONDS]
   Verdicts: `ready` (complete — which is not a DFM pass),
   `incomplete` (each missing piece named, no zip), `abstain` (reason
   stated, no zip).
+- `quotes` — compares supplier quote/cart files against the BOM:
+  the LCSC cart/order export, the DigiKey cart/myLists export and
+  the Mouser order/cart export, identified by content, never by
+  filename. Per BOM row: each supplier's price and stock as given in
+  their file, the cheapest eligible offer marked, lines a supplier
+  did not quote, and lines where a supplier quoted a different part
+  number than the BOM asked for — flagged as a substitution, never
+  accepted silently. Fields a format does not carry (LCSC and
+  Mouser state no stock or lead time; DigiKey states no lead time)
+  are reported as "not in file", never inferred. Files in, files
+  out — no live lookup. Spec: `docs/QUOTES_SPEC.md`.
 - `agent` / `watch` — run the pipeline over a project folder when
   board files change, writing the package and a report (changes,
   fixes with evidence, abstains with reasons) to an out dir. The

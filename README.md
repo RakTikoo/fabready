@@ -89,6 +89,30 @@ validated fab-ready package.
   `package_report.json` / `package_report.txt`. Nothing is
   uploaded and nothing is ever ordered — a human always places
   the order.
+- `python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]`
+  — **supplier quote comparison (2026-12-28)**: reads the BOM plus
+  two or more supplier quote/cart files in the suppliers' own export
+  formats (LCSC cart/order export, DigiKey cart/myLists export,
+  Mouser order/cart export — layouts in `docs/QUOTES_SPEC.md`) and
+  prints one comparison: per BOM row, each supplier's part number,
+  price and stock **as given in their file**, the cheapest eligible
+  offer marked, the lines a supplier did not quote, and the lines
+  where a supplier quoted a different part number than the BOM asked
+  for — flagged as a substitution, never silently accepted. A field
+  a supplier's export does not carry (the LCSC and Mouser exports
+  carry no stock or lead time; DigiKey's carries no lead time) is
+  reported as "not in file", never inferred. Files in, files out:
+  no live lookup, no network, report-only. Example (from the test
+  fixtures, one board):
+
+  ```
+  line 5: D1 — SS34 [Diode_SMD:D_SOD-123] MPN=SS34 LCSC=C8678 needed=1
+      lcsc: C8678 MPN=SS34 qty=1 unit=0.0260 ext(file)=0.026 line cost(derived)=0.026 stock=not in file lead=not in file matched by lcsc [CHEAPEST stock not stated in file]
+      digikey: SS34BCT-ND MPN=SS34B qty=1 unit=0.0310 ext(file)=0.031 line cost(derived)=0.031 stock=120 lead=not in file matched by designator
+      mouser: 621-SS34 MPN=SS34 qty=1 unit=0.0450 ext(file)=0.045 line cost(derived)=0.045 stock=not in file lead=not in file matched by mpn
+      SUBSTITUTED_PART: digikey quoted MPN 'SS34B' for a BOM row whose MPN is 'SS34' — different part, flagged, never accepted as a match
+  ```
+
 - **KiCad PCM plugin (built-local, 2026-12-19)** — `pcm_plugin/`: a
   "Fix & Package" Action Plugin that runs the same agent pipeline
   from inside the PCB Editor on the open board's saved file and shows
@@ -114,7 +138,7 @@ validated fab-ready package.
   `realboard/SOURCES.md`, full record in `realboard/REPORT.md`);
   it found real defects the synthetic corpus could not, and its
   findings drive the fix rounds recorded there.
-- 118 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 146 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
@@ -154,6 +178,8 @@ benchmark). Nothing here claims that coverage.
 ## Docs
 
 - `SPEC.md` — product spec, workflow, safety boundary
+- `docs/QUOTES_SPEC.md` — the `quotes` command: supplier export
+  formats, matching rules, substitution rule, non-goals
 - `docs/TOP5_FIXES.md` — the five fix classes, preconditions, abstains
 - `docs/ARCHITECTURE.md` — KiCad plugin + GitHub Action shape
 - `docs/BENCHMARK.md` — public benchmark plan (SkillScan standard)
