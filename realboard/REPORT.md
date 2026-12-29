@@ -513,3 +513,181 @@ modified by any package run.
 Repo test suite after this round: **96 tests, OK** (unchanged —
 this round added no repo tests; the harness lives in
 `realboard/`).
+
+## Fix round (2026-12-28, later still): Findings 4–7 and the package no-board case fixed
+
+Rakshit's direction on the expansion round's findings was "fix
+all". Every fix below is on `main` after the 0.2.2 release commit —
+**not in a release**; no version was bumped and nothing was
+uploaded anywhere. The expansion round's record is preserved
+above and in `results-expansion.json`; `results.json` now holds
+this round's re-run of the full corpus and mutation series.
+
+### Finding 4 — FIXED: KiCad 5 `(module ...)` footprints are read
+
+`parse_pcb_footprints` now iterates `module` nodes alongside
+`footprint` nodes (KiCad 5 stores the same data — `(layer ...)`,
+`(at ...)`, `(fp_text reference/value ...)` — under the older
+spelling). A KiCad 5 module carrying `(attr ... virtual ...)` is
+excluded as the KiCad 5 analogue of `exclude_from_pos_files`:
+before choosing that rule, the shipped .pos files of
+orangecrab-r021 and fomu-pvt were checked directly — 0 of 27
+virtual modules appear in them, and every .pos ref belongs to a
+non-virtual module. The never-silent half is fixed too: coverage
+now carries `footprints_found` and a `warnings` list — an empty
+CPL states plainly whether no footprints could be read at all
+(naming the formats read) or footprints were found but none could
+be emitted, and the text coverage report prints the warning.
+
+Re-run: the seven KiCad 5 boards now emit — lily58-pro 87,
+sofle-rgb 97, orangecrab-r021 151 (+12 virtual excluded),
+fomu-pvt 40 (+15 virtual excluded), ferris-01-base 95,
+ferris-02-bling 128, framework-microcontroller 25 (+9 virtual
+excluded). CPL accounting now balances on **15 of 15 boards**
+(1,423 emitted + 175 excluded + 8 skipped = 1,606 footprints);
+no board file changed; polarised parts on every board still get
+offset 0 with exactly the base transform (the harness check was
+renamed `polarised_base_transform_only` and made layer-aware —
+see Finding 5).
+
+Ground truth on the two KiCad 5 boards whose .pos files could not
+be compared before: orangecrab-r021 rotations match its .pos on
+all 78 top parts and follow the mirror on all 66 bottom parts
+(below); positions agree 78/78 on top parts after one constant
+translation, and bottom positions differ by the .pos bottom-view
+X convention (also below). fomu-pvt: positions agree 38/38 after
+one constant translation.
+
+### Finding 5 — FIXED: bottom-side rotation now follows the mirror formula
+
+`generate_cpl` emits `(180 − stored + offset) % 360` for
+bottom-side parts; top side and the offset mechanism are
+unchanged. The mirror is the base transform (like the Mid Y
+negation), so it applies with offset 0 too. Regression tests pin
+the corne production pairs directly (C2: stored 0 → submitted
+180; C1: stored 180 → submitted 0).
+
+Re-run against ground truth, stated in full because the two kinds
+of truth file disagree with each other:
+
+- **Shipped JLCPCB production CPLs (corne ×2): rotation match
+  164/164 on both boards** (was 39/164 and 37/164 under
+  pass-through). Positions after one constant translation
+  164/164, layers 164/164 — FabReady now reproduces the only real
+  JLCPCB submission files in the corpus exactly, field for field.
+- **KiCad .pos files (orangecrab, fomu, ulx3s, sofle-pico):**
+  bottom rotations now differ from the .pos values by exactly
+  the mirror term — on every bottom part (mirror counts 66/66,
+  38/38, 155/155, 61/61), while top parts still match exactly
+  (78/78, 51/51, and sofle-pico's drifted 3/3). This is the two
+  conventions colliding, measured rather than hidden: KiCad's
+  .pos Rot is the stored rotation, and a .pos-renamed CPL would
+  carry it unchanged, while the shipped production CPLs embody
+  the mirror. FabReady follows the production files. The esp
+  comparison shows the same single point: rotation match
+  54/54 → 53/54, the one change being the bottom-side logo
+  graphic G*** (.pos Rot 180, CPL now 0) — a graphic, not a
+  placed part, and the same part whose bottom Mid X the first
+  round left undecided.
+
+The label stands as the expansion round set it: **directly
+observed on shipped production files; real-order confirmation
+still outstanding** (issue #2). The offset table stays empty.
+
+One related observation, recorded and NOT changed: orangecrab's
+bottom .pos positions satisfy `fab_x + pos_x = constant` exactly
+(spread 0.0 across 66 parts) — KiCad's .pos mirrors bottom X
+about its export origin, the bottom-view convention the first
+round met on the esp logo. Practitioner CPL documentation says
+Mid X is never mirrored, and the corne production CPLs agree
+with pass-through X after translation (164/164 ×2), so Mid X
+stays pass-through; the .pos bottom-X convention is recorded
+here as the reason a single global translation scores
+orangecrab at 78/144 rather than per-part agreement.
+
+### Finding 6 — FIXED: placeholder designators are skipped-unannotated
+
+A designator of the `<letters>**` shape (`REF**`, and upsy-desky's
+`Ref**`) is no longer emitted; the footprint is listed under
+`skipped` with an "unannotated placeholder" reason. The check sits
+after the attribute exclusions, so board_only placeholders stay
+excluded exactly as before (sofle-pico: 3 REF** board_only still
+excluded, 3 REF** now skipped instead of emitted). `G***` is a
+different shape (three asterisks) and is still emitted — KiCad's
+own position files carry it. Effect on the re-run: sofle-pico
+emitted 99 → 96 with skipped 2 → 5; upsy-desky emitted 45 → 44
+with its `Ref**` logo now skipped; ferris-02-bling skips 2.
+
+### Finding 7 — FIXED: the BOM scrub re-reads three dialects
+
+FIX-5 now re-reads the raw CSV before checking (Preflight's
+aliases via the bridge, plus the extra spellings), repairs the
+parsed rows in memory only, and discloses the re-read in the
+report's `dialect` record and text output:
+
+- **No quantity column → no quantity check.** Quantity is the
+  designator count by definition in that dialect.
+- **Shadowed LCSC:** when the parser's LCSC column is absent or
+  empty on every row and another LCSC column is populated, values
+  are read from the populated one. A populated parser-picked
+  column is never overridden.
+- **`PN` / `PN_1` are MPN aliases; `Quantity Per PCB` is a
+  quantity column** (values then face the normal mismatch check).
+
+Re-run flag counts on the six baseline BOMs (pre-fix → post-fix):
+corne-cherry 21 → **0**, corne-chocolate 21 → **0**,
+ferris-01-base 48 → **2** (the TRRS-jack row genuinely carries
+no LCSC number in either LCSC column and no MPN — a true flag),
+orangecrab-r021 94 → **87** (BOM_MISSING_MPN 47 → 0; the
+remaining flags are the true missing-LCSC 40 and two now-visible
+real signals: 7 rows whose PN is a placeholder and 40 MPNs absent
+from the SAMPLE dataset), ulx3s 156 → **104**
+(BOM_QUANTITY_MISMATCH 52 → 0; the rest unchanged),
+fomu-pvt 107 → 107 (no dialect issue there). Proposals on real
+BOMs: still **zero** — precision held. The esp BOM baseline is
+unchanged (2 flags, both genuine) and the BOM mutation series
+still passes 20/20, including its quantity cases, so the real
+mismatch check is not muted. Package mode's BOM re-heading path
+uses `parse_bom` directly and does not yet get the re-read — the
+same shadowed-LCSC dialect would under-report LCSC numbers
+there; recorded as a follow-up, not silently expanded into this
+round.
+
+### Package no-board case — FIXED
+
+`build_package` on a folder with no `.kicad_pcb` now returns an
+`abstain` verdict ("no .kicad_pcb board found under … — there is
+nothing to package") with the reports written, instead of raising
+ValueError. Re-run: ulx3s-plot records `abstain` (was an error
+record); the other five package runs are unchanged (esp
+incomplete, four abstains for want of loose Gerbers).
+
+### Mutation series (fix round)
+
+| Series | Cases | Passed | Notes |
+|---|---|---|---|
+| CPL rotation scramble (original boards) | 20 | **20** | expectation made layer-aware: bottom parts shift by −delta under the mirror |
+| CPL rotation scramble (expansion boards) | 22 | **22** | all 22 cases now applicable (the 7 KiCad 5 boards joined; was 8 applicable / 14 not). Protocol correction: candidate selection now skips duplicate designators (repeated `G***` logos cannot be tracked through ref-keyed rows — the first fix-round run scored lily58-pro 1/2 for exactly that harness reason, not a code defect) |
+| Outline gap (all 15 boards × 5 gaps) | 75 | **75** | unchanged |
+| BOM mutations (real esp BOM) | 20 | **20** | unchanged |
+
+### Suite
+
+Repo test suite after this round: **118 tests, OK** (96 + 22 new:
+BottomMirrorTest ×4, KiCad5ModuleTest ×5, PlaceholderRefTest ×3,
+EmptyCplWarningTest ×3, BomDialectTest ×6, package no-board
+abstain ×1 — each built from the real-board evidence above). The
+synthetic benchmark still passes 24/24 (inside the suite).
+
+### What remains undone (updated)
+
+1. Real-order confirmation of the bottom-side mirror (issue #2's
+   evidence standard) — the formula now follows the shipped
+   production files, but no verified order record exists yet.
+   The same order would also settle bottom-side Mid X.
+2. Populate the offset table only from verified orders (issue #2).
+3. Package mode's BOM re-heading path should get the Finding 7
+   dialect re-read (recorded above).
+4. KiCad 9/10 real boards, and the ≥20-variant classes for the
+   remaining plan mutations (zones, silk) if those fix classes
+   are ever built.

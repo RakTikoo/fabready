@@ -135,9 +135,17 @@ def run_board(name, path):
             "unknown_offset": cov["unknown_offset"],
             "polarised_flagged": sorted(
                 f["ref"] for f in cov["flagged_unknowns"] if f["polarised"]),
-            "polarised_rotations_unchanged": all(
+            # Expectation follows the documented transform (Finding 5
+            # fix, 2026-12-28): a polarised part gets NO table offset;
+            # its CPL rotation is exactly the base transform of the
+            # stored rotation — stored % 360 on top, the mirror
+            # (180 - stored) % 360 on the bottom.
+            "polarised_base_transform_only": all(
                 r["offset_applied"] == 0.0
-                and abs(r["rotation"] - (r["stored_rotation"] % 360.0)) <= 1e-9
+                and abs(r["rotation"] - (
+                    (r["stored_rotation"] % 360.0)
+                    if r["layer"] == "Top"
+                    else (180.0 - r["stored_rotation"]) % 360.0)) <= 1e-9
                 for r in cov["rows"] if r["polarised"]),
         }
     except Exception as exc:
@@ -435,7 +443,9 @@ def bom_baselines():
 def cpl_scramble_series():
     """20 variants: rotate chosen footprints in a copy of a real board
     by a known delta. Expectation: those refs' CPL rotations shift by
-    exactly delta (mod 360); every other CPL row is byte-identical;
+    exactly delta (mod 360) on the top side and by exactly -delta on
+    the bottom side (the Finding 5 mirror transform (180 - stored)
+    negates the shift); every other CPL row is byte-identical;
     flagged/excluded/skipped sets unchanged."""
     cases = []
     plan = [("esp-rust-board", 1, 90.0), ("esp-rust-board", 3, -90.0),
@@ -472,7 +482,10 @@ def cpl_scramble_series():
                 continue
             rm = (re.search(r'\(property\s+"Reference"\s+"([^"]+)"', seg)
                   or re.search(r'\(fp_text\s+reference\s+"?([^\s")]+)"?', seg))
-            if not rm or rm.group(1) not in base_rows:
+            if not rm or rm.group(1) not in base_rows \
+                    or rm.group(1) in base_cov["duplicate_refs"]:
+                # duplicate designators (e.g. repeated G*** logos)
+                # cannot be tracked through the ref-keyed row dicts
                 continue
             chosen.append((s, e, m))
             if len(chosen) >= k:
@@ -493,10 +506,14 @@ def cpl_scramble_series():
         changed = [ref for ref in base_rows
                    if angdiff(mut_rows[ref]["rotation"],
                               base_rows[ref]["rotation"]) > 0.001]
+
+        def expected_shift(ref):
+            return delta if base_rows[ref]["layer"] == "Top" else -delta
+
         shifted = [ref for ref in changed
                    if angdiff((mut_rows[ref]["rotation"] -
                                base_rows[ref]["rotation"]) % 360.0,
-                              delta % 360.0) <= 0.001]
+                              expected_shift(ref) % 360.0) <= 0.001]
         wrong = [ref for ref in changed if ref not in shifted]
         ok = (len(shifted) == k and not wrong
               and len(changed) == len(shifted)
@@ -549,7 +566,8 @@ def cpl_scramble_extended():
                     continue
                 rm = (re.search(r'\(property\s+"Reference"\s+"([^"]+)"', seg)
                       or re.search(r'\(fp_text\s+reference\s+"?([^\s")]+)"?', seg))
-                if not rm or rm.group(1) not in base_rows:
+                if not rm or rm.group(1) not in base_rows \
+                        or rm.group(1) in base_cov["duplicate_refs"]:
                     continue
                 chosen.append((s, e, m))
                 if len(chosen) >= k:
@@ -576,10 +594,14 @@ def cpl_scramble_extended():
             changed = [ref for ref in base_rows
                        if angdiff(mut_rows[ref]["rotation"],
                                   base_rows[ref]["rotation"]) > 0.001]
+
+            def expected_shift(ref):
+                return delta if base_rows[ref]["layer"] == "Top" else -delta
+
             shifted = [ref for ref in changed
                        if angdiff((mut_rows[ref]["rotation"] -
                                    base_rows[ref]["rotation"]) % 360.0,
-                                  delta % 360.0) <= 0.001]
+                                  expected_shift(ref) % 360.0) <= 0.001]
             wrong = [ref for ref in changed if ref not in shifted]
             ok = (len(shifted) == k and not wrong
                   and len(changed) == len(shifted)
