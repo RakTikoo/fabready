@@ -131,14 +131,14 @@ validated fab-ready package.
   documented behaviour before the runner was executed.
   `python3 benchmark/run_benchmark.py` re-runs them against the CLI;
   the repo suite runs the corpus as a test. All 24 cases match at
-  0.2.3 — measured results on the
+  0.2.4 — measured results on the
   [proof page](https://raktikoo.github.io/fabready/proof.html).
   A second corpus of 15 real open-source boards also runs against
   the tool (`realboard/`, sources and licences in
   `realboard/SOURCES.md`, full record in `realboard/REPORT.md`);
   it found real defects the synthetic corpus could not, and its
   findings drive the fix rounds recorded there.
-- 146 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 157 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of

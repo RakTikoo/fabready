@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Measured results: FabReady 0.2.3 on a 24-case benchmark corpus and 15 real boards — FabReady by RakTikoo</title>
-<meta name="description" content="FabReady 0.2.3 measured on a public synthetic benchmark corpus (24 cases, 24 matched, 0 misses) and on 15 real open-source boards, including the misses the real boards exposed. Method, per-case record, re-run commands and honest limits.">
+<title>Measured results: FabReady 0.2.4 on a 24-case benchmark corpus and 15 real boards — FabReady by RakTikoo</title>
+<meta name="description" content="FabReady 0.2.4 measured on a public synthetic benchmark corpus (24 cases, 24 matched, 0 misses) and on 15 real open-source boards, including the misses the real boards exposed. Method, per-case record, re-run commands and honest limits.">
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
   h1 { font-size: 1.7rem; line-height: 1.25; }
@@ -20,7 +20,7 @@
 </head>
 <body>
 
-<h1>Measured: FabReady 0.2.3 on a 24-case benchmark corpus and 15 real boards</h1>
+<h1>Measured: FabReady 0.2.4 on a 24-case benchmark corpus and 15 real boards</h1>
 
 <p>These are FabReady's own numbers, from a run anyone can repeat.
 The corpus is 24 small synthetic cases — BOM files, boards and
@@ -33,9 +33,14 @@ edited away in the corpus. A second set of measurements, on real
 boards — where the misses did happen — is in the
 <a href="#real-boards">real-board section</a> below.</p>
 
+<p>New in 0.2.4: a <code>quotes</code> command that compares supplier
+quote files (LCSC, DigiKey and Mouser exports) against the BOM. It is
+not part of the measured corpora on this page, and no measurements
+are claimed for it.</p>
+
 <table>
   <tr><th>Run</th><th>Value</th></tr>
-  <tr><td>Tool</td><td>FabReady 0.2.3</td></tr>
+  <tr><td>Tool</td><td>FabReady 0.2.4</td></tr>
   <tr><td>Corpus</td><td>benchmark corpus, synthetic v1 — 24 cases</td></tr>
   <tr><td>Date of the recorded run</td><td>2026-12-28</td></tr>
   <tr><td>Result</td><td><strong>24 of 24 cases matched their expectations; 0 misses</strong></td></tr>
@@ -212,12 +217,12 @@ to. The full machine-readable record of the recorded run is
 cd fabready
 git clone https://github.com/RakTikoo/kicad-preflight ../kicad-preflight
 FABREADY_PREFLIGHT_SRC=../kicad-preflight python3 benchmark/run_benchmark.py
-python3 -m unittest discover -s tests   # 118 tests, incl. this corpus</code></pre>
+python3 -m unittest discover -s tests   # 157 tests, incl. this corpus</code></pre>
 
 <h2>Honest limits</h2>
 
 <ul>
-  <li><strong>Synthetic, minimal inputs.</strong> The board fixtures carry only the structure FabReady's parsers read (layers block, footprints, root-level outline lines). They are not real designs and were never opened in KiCad. The schematic files in the project fixtures are structural placeholders — no FabReady 0.2.3 code path reads schematics.</li>
+  <li><strong>Synthetic, minimal inputs.</strong> The board fixtures carry only the structure FabReady's parsers read (layers block, footprints, root-level outline lines). They are not real designs and were never opened in KiCad. The schematic files in the project fixtures are structural placeholders — no FabReady 0.2.4 code path reads schematics.</li>
   <li><strong>Gerber fixtures are stand-ins</strong> — small files with KiCad plot names that exercise discovery, layer classification and validation. They are not plottable Gerber data, and no fab has seen a package from this corpus.</li>
   <li><strong>Part-risk flags measure the SAMPLE-dataset path.</strong> The bundled dataset is labelled SAMPLE and its stock/status values are fictional; the corpus measures that the flagging logic fires, not anything about real parts. Live part lookup is not built.</li>
   <li><strong>One CPL case uses a synthetic offset table</strong>, labelled as such, because the shipped table is empty until entries are verified against real orders. It measures the code path, not a real rotation.</li>
