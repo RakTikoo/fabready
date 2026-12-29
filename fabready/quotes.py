@@ -72,6 +72,22 @@ _COLUMN_MAPS = {
     },
 }
 
+# Core columns every documented layout carries (QUOTES_SPEC §3). A
+# file whose headers identify a format but which lacks one of these
+# has had a column renamed or dropped; reading it anyway would
+# silently produce a comparison with no prices (or no quantities),
+# so it is a usage error naming the missing column — never a silent
+# misread (QUOTES_SPEC §9).
+_REQUIRED_FIELDS = ("supplier_pn", "mpn", "qty", "unit_price",
+                    "ext_price")
+_FIELD_LABELS = {
+    "supplier_pn": "supplier part number",
+    "mpn": "manufacturer part number (MPN)",
+    "qty": "quantity",
+    "unit_price": "unit price",
+    "ext_price": "extended price",
+}
+
 # Fields each format does NOT carry (QUOTES_SPEC §3): reported as
 # "not in file" on every line from that supplier.
 _NOT_CARRIED = {
@@ -110,7 +126,15 @@ def _detect_supplier(norm_headers):
 def _parse_money(raw):
     """(Decimal|None, currency|None) from a price cell. The raw string
     stays with the caller; an unparseable price returns None and is
-    flagged by the caller, never coerced."""
+    flagged by the caller, never coerced.
+
+    Refused (None, never a guessed number): non-finite values
+    (``NaN``/``Infinity`` — Decimal accepts both, and NaN then crashes
+    every later comparison with InvalidOperation), negative prices,
+    Python-style underscores, and comma placements that are not US
+    thousands grouping — a decimal comma (``1.234,56``, ``12,34``) is
+    ambiguous with grouping, so it is flagged, not silently read a
+    thousand-fold wrong."""
     if raw is None:
         return None, None
     text = str(raw).strip()
@@ -121,23 +145,47 @@ def _parse_money(raw):
         if symbol in text:
             currency = code
             text = text.replace(symbol, "")
-    text = text.replace(",", "").strip()
+    text = text.strip()
+    if "_" in text:
+        return None, currency
+    if "," in text:
+        if "." in text:
+            if text.rfind(",") > text.rfind("."):
+                return None, currency  # decimal comma — ambiguous
+            text = text.replace(",", "")
+        elif re.fullmatch(r"[+-]?\d{1,3}(,\d{3})+", text):
+            text = text.replace(",", "")
+        else:
+            return None, currency  # not US thousands grouping
     try:
-        return Decimal(text), currency
+        value = Decimal(text)
     except InvalidOperation:
         return None, currency
+    if not value.is_finite() or value < 0:
+        return None, currency
+    return value, currency
 
 
 def _parse_int(raw):
     if raw is None:
         return None
     text = str(raw).replace(",", "").strip()
-    if not text:
+    if not text or "_" in text:
         return None
     try:
         return int(text)
     except ValueError:
+        pass
+    # Spreadsheet re-saves write integral counts as "10.0"; accept the
+    # integral form (a stock of "0.0" must not read as "not stated").
+    # A genuinely fractional value is not a count: None.
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
         return None
+    if value.is_finite() and value == value.to_integral_value():
+        return int(value)
+    return None
 
 
 def _header_currency(raw_header, field_norms, norm_headers):
@@ -180,6 +228,15 @@ def parse_quote_text(text, source):
         for i, norm in enumerate(norm_headers):
             if norm in norms and field_name not in index:
                 index[field_name] = i
+    missing = [f for f in _REQUIRED_FIELDS if f not in index]
+    if missing:
+        raise ValueError(
+            f"{source}: headers match the {FORMAT_LABELS[supplier]}, "
+            "but the file has no "
+            + ", ".join(_FIELD_LABELS[f] for f in missing)
+            + " column — a renamed or dropped column would be read "
+            "silently wrong, so this is refused "
+            "(docs/QUOTES_SPEC.md §3)")
     currency = _header_currency(raw_header, colmap["unit_price"],
                                  norm_headers)
 
@@ -247,9 +304,11 @@ def _match_line(line, supplier, by_lcsc, by_mpn, by_ref):
     reported if no route matches."""
     ambiguous = []
     if supplier == "lcsc" and line["supplier_pn"]:
-        hit = by_lcsc.get(_squash(line["supplier_pn"]))
-        if hit is not None:
-            return hit, "lcsc", ambiguous
+        hits = by_lcsc.get(_squash(line["supplier_pn"]), [])
+        if len(hits) == 1:
+            return hits[0], "lcsc", ambiguous
+        if len(hits) > 1:
+            ambiguous = list(hits)
     if line["mpn"]:
         hits = by_mpn.get(_squash(line["mpn"]), [])
         if len(hits) == 1:
@@ -258,7 +317,7 @@ def _match_line(line, supplier, by_lcsc, by_mpn, by_ref):
             ambiguous = list(hits)
     tokens = _designator_tokens(line["customer_ref"])
     if tokens:
-        rows = sorted({by_ref[t] for t in tokens if t in by_ref})
+        rows = sorted({idx for t in tokens for idx in by_ref.get(t, [])})
         if len(rows) == 1:
             return rows[0], "designator", ambiguous
         if len(rows) > 1:
@@ -293,11 +352,11 @@ def compare_quotes(bom_text, quotes, boards=1, bom_source="BOM"):
     bom_rows = []
     for idx, row in enumerate(rows):
         if row.lcsc:
-            by_lcsc.setdefault(_squash(row.lcsc), idx)
+            by_lcsc.setdefault(_squash(row.lcsc), []).append(idx)
         if row.mpn and _squash(row.mpn) not in placeholder_keys:
             by_mpn.setdefault(_squash(row.mpn), []).append(idx)
         for ref in row.refs:
-            by_ref.setdefault(ref.upper(), idx)
+            by_ref.setdefault(ref.upper(), []).append(idx)
         qty_per = row.qty if row.qty is not None else (
             len(row.refs) or None)
         bom_rows.append({
@@ -510,7 +569,14 @@ def compare_quotes(bom_text, quotes, boards=1, bom_source="BOM"):
 
 
 def compare_quote_files(bom_path, quote_paths, boards=1):
-    bom_text = Path(bom_path).read_text(encoding="utf-8")
+    bom_path = Path(bom_path)
+    try:
+        bom_text = bom_path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError(
+            f"{bom_path}: not CSV text — if this is a spreadsheet "
+            "download saved in another encoding, save it as CSV "
+            "(UTF-8) and re-run")
     quotes = [parse_quote_file(p) for p in quote_paths]
     return compare_quotes(bom_text, quotes, boards=boards,
                           bom_source=str(bom_path))

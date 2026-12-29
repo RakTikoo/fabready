@@ -258,6 +258,132 @@ class ComparisonTest(unittest.TestCase):
                                   boards=0)
 
 
+class AdversarialBugCheckTest(unittest.TestCase):
+    """Regression tests for the 2026-12-28 adversarial bug check
+    (~/workspace/proactivity/fabready-quotes-bugcheck-2026-12-28.md).
+    Each test is a probe that failed or misbehaved before the fix."""
+
+    DK = ("Index,Quantity,Part Number,Manufacturer Part Number,"
+          "Description,Customer Reference,Available,Backorder,"
+          "Unit Price,Extended Price\n")
+    MO = ("Mouser #,Mfr. #,Manufacturer,Customer #,Description,"
+          "Order Qty.,Price (USD),Ext.: (USD)\n")
+    BOM2 = ("Designator,Quantity,Value,Footprint,MPN,LCSC\n"
+            "R1,2,10k,R_0402,RC0402FR-0710KL,C25804\n"
+            "C1,1,100n,C_0402,CL05B104KB54P,\n")
+
+    def _dk(self, unit="0.0021", ext="0.0042", qty="2", avail="5000",
+            mpn="RC0402FR-0710KL", ref="R1"):
+        return self.DK + (f"1,{qty},311-ND,{mpn},RES,{ref},{avail},0,"
+                          f"{unit},{ext}\n")
+
+    def _mo(self, unit="0.0019", ext="0.0038"):
+        return self.MO + (f"603-X,RC0402FR-0710KL,YAGEO,R1,RES,2,"
+                          f"{unit},{ext}\n")
+
+    def _cmp(self, bom, texts):
+        parsed = [quotes.parse_quote_text(t, f"q{i}.csv")
+                  for i, t in enumerate(texts)]
+        return quotes.compare_quotes(bom, parsed)
+
+    def test_nan_and_infinity_prices_flagged_not_crashing(self):
+        # Bug 1 (HIGH): Decimal accepts NaN/Infinity; NaN then raised
+        # InvalidOperation inside the comparison — a traceback and
+        # exit 1 at the CLI. Both must read as PRICE_UNPARSEABLE.
+        for bad in ("NaN", "Infinity", "-Infinity"):
+            report = self._cmp(self.BOM2, [self._dk(unit=bad, ext=bad),
+                                           self._mo()])
+            row = _row(report, "R1")
+            self.assertIn("PRICE_UNPARSEABLE", _codes(row, "digikey"))
+            self.assertEqual(row["cheapest"], ["mouser"])
+            self.assertIsNone(report["totals"]["digikey"]["total"])
+
+    def test_nan_extended_price_does_not_crash(self):
+        report = self._cmp(self.BOM2, [self._dk(ext="NaN"), self._mo()])
+        row = _row(report, "R1")
+        self.assertNotIn("PRICE_INCONSISTENT", _codes(row, "digikey"))
+        self.assertIsNone(row["offers"]["digikey"]["ext_price"])
+
+    def test_negative_price_flagged_never_cheapest(self):
+        # Bug 2: a negative price parsed fine and won the cheapest
+        # marking with a negative total. It is not a price.
+        report = self._cmp(self.BOM2, [self._dk(unit="-5.00",
+                                                ext="-10.00"),
+                                       self._mo()])
+        row = _row(report, "R1")
+        self.assertIn("PRICE_UNPARSEABLE", _codes(row, "digikey"))
+        self.assertEqual(row["cheapest"], ["mouser"])
+        self.assertIsNone(report["totals"]["digikey"]["total"])
+
+    def test_decimal_comma_flagged_us_thousands_parse(self):
+        # Bug 3: commas were stripped blindly, so a decimal-comma
+        # price (1.234,56 = 1234.56) read as 1.23456. Ambiguous
+        # comma placements are flagged; US grouping still parses.
+        for bad in ("1.234,56", "12,34"):
+            parsed = quotes.parse_quote_text(
+                self._dk(unit=f'"{bad}"', ext='"0.01"'), "dk.csv")
+            self.assertIsNone(parsed["lines"][0]["unit_price"])
+        parsed = quotes.parse_quote_text(
+            self._dk(unit='"$1,234.56"', ext='"$2,469.12"'), "dk.csv")
+        self.assertEqual(parsed["lines"][0]["unit_price"], "1234.56")
+
+    def test_duplicate_lcsc_number_is_ambiguous_not_first_wins(self):
+        # Bug 4: by_lcsc collapsed duplicate C-numbers to the first
+        # row; §4 says a route tying a line to 2+ rows is ambiguous.
+        bom = ("Designator,Quantity,Value,Footprint,MPN,LCSC\n"
+               "R1,2,10k,R_0402,MPN-A,C25804\n"
+               "R2,3,10k,R_0402,MPN-B,C25804\n")
+        lcsc = _read("quote_lcsc.csv")
+        report = self._cmp(bom, [lcsc, self._dk(mpn="ZZZ-NOMATCH",
+                                                ref="")])
+        reasons = [e["reason"] for e in report["unmatched_quote_lines"]
+                   if e["supplier"] == "lcsc"]
+        self.assertTrue(any("ambiguous" in r for r in reasons))
+        for brow in report["lines"]:
+            self.assertNotIn("lcsc", brow["offers"])
+
+    def test_shared_designator_is_ambiguous_not_first_wins(self):
+        bom = ("Designator,Quantity,Value,Footprint,MPN,LCSC\n"
+               "R1,2,10k,R_0402,,\n"
+               "R1,2,10k,R_0402,,\n")
+        report = self._cmp(bom, [self._dk(mpn="", ref="R1"),
+                                 self._mo()])
+        for brow in report["lines"]:
+            self.assertEqual(brow["offers"], {})
+
+    def test_missing_core_column_is_usage_error(self):
+        # Bug 5: a DigiKey-shaped file with the Unit Price column
+        # renamed was "detected" and silently produced price-less
+        # offers with no flag. Now a usage error naming the column.
+        text = ("Index,Quantity,Part Number,Manufacturer Part "
+                "Number,Description,Customer Reference,Available,"
+                "Backorder,Cost,Extended Price\n"
+                "1,2,311-ND,RC0402FR-0710KL,RES,R1,5000,0,0.0021,"
+                "0.0042\n")
+        with self.assertRaises(ValueError) as ctx:
+            quotes.parse_quote_text(text, "renamed.csv")
+        self.assertIn("unit price", str(ctx.exception))
+
+    def test_float_form_counts_parse_as_integers(self):
+        # Bug 6: "10.0"/"2.0" (spreadsheet re-save) parsed as None —
+        # a stock of "0.0" then read as "not stated" and stayed
+        # cheapest-eligible. Integral float forms are integers.
+        report = self._cmp(self.BOM2, [self._dk(avail="0.0", qty="2.0"),
+                                       self._mo()])
+        offer = _row(report, "R1")["offers"]["digikey"]
+        self.assertEqual(offer["stock"], 0)
+        self.assertEqual(offer["qty_quoted"], 2)
+        self.assertEqual(_row(report, "R1")["cheapest"], ["mouser"])
+        self.assertIsNone(quotes._parse_int("10.5"))
+
+    def test_underscore_numbers_refused(self):
+        # Bug 7: Python literal syntax leaked into parsing —
+        # "1_000" read as 1000. Not a supplier format: refuse.
+        self.assertIsNone(quotes._parse_int("1_000"))
+        value, _ = quotes._parse_money("1_000.00")
+        self.assertIsNone(value)
+
+
 class EspRustEndToEndTest(unittest.TestCase):
     """End-to-end on a real BOM from the real-board corpus
     (esp-rust-board, CERN-OHL v2 Permissive; realboard/SOURCES.md)
@@ -330,6 +456,37 @@ class CliTest(unittest.TestCase):
                             str(FIXTURES / "quote_lcsc.csv"))
         self.assertEqual(proc.returncode, 3)
         self.assertIn("usage error", proc.stderr)
+
+    def test_quotes_nan_price_runs_clean_no_traceback(self):
+        # Bug 1 at the CLI: a NaN price used to kill the run with a
+        # decimal.InvalidOperation traceback and exit 1.
+        with tempfile.TemporaryDirectory() as tmp:
+            nan = Path(tmp) / "nan.csv"
+            nan.write_text(
+                "Index,Quantity,Part Number,Manufacturer Part "
+                "Number,Description,Customer Reference,Available,"
+                "Backorder,Unit Price,Extended Price\n"
+                "1,2,311-ND,RC0402FR-0710KL,RES,R1,5000,0,NaN,NaN\n",
+                encoding="utf-8")
+            proc = self.run_cli("quotes", str(FIXTURES / "bom_quotes.csv"),
+                                str(nan), str(FIXTURES / "quote_mouser.csv"))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            self.assertIn("PRICE_UNPARSEABLE", proc.stdout)
+
+    def test_quotes_non_utf8_bom_is_usage_error_3_with_remedy(self):
+        # Bug 8: the BOM read lacked the friendly not-CSV-text error
+        # the quote files get; a latin-1 BOM showed a raw codec error.
+        with tempfile.TemporaryDirectory() as tmp:
+            latin = Path(tmp) / "latin.csv"
+            latin.write_bytes("Designator,Quantity,Value,MPN,LCSC\n"
+                              "R\xe9,2,10k,,\n".encode("latin-1"))
+            proc = self.run_cli("quotes", str(latin),
+                                str(FIXTURES / "quote_lcsc.csv"),
+                                str(FIXTURES / "quote_mouser.csv"))
+            self.assertEqual(proc.returncode, 3)
+            self.assertIn("not CSV text", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
 
     def test_quotes_unknown_format_is_usage_error_3(self):
         with tempfile.TemporaryDirectory() as tmp:
