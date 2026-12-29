@@ -13,11 +13,47 @@ gets offset 0 and a flag in the coverage report — never a guessed
 rotation. Polarised parts with an unknown offset are flagged
 explicitly: they are never assumed symmetric.
 
-KiCad stores bottom-side footprints pre-mirrored with board-absolute
-pad orientations (Preflight project.py, verified there empirically),
-so Mid X and the stored rotation pass through unchanged; the only
-change FabReady ever makes to a rotation is adding a *known* table
-offset. Layer is reported as Top/Bottom from the footprint's copper
+Two board formats are read: KiCad 6/7/8 ``(footprint ...)`` nodes
+and KiCad 5 ``(module ...)`` nodes. (Before 2026-12-28 only
+``footprint`` nodes were read, so a KiCad 5 board produced an empty
+CPL with no error — real-board benchmark Finding 4; 679 footprints
+across 7 real boards.) A KiCad 5 module carrying the ``virtual``
+attribute is the KiCad 5 analogue of ``exclude_from_pos_files`` —
+KiCad's own position files omit virtual modules (verified against
+the shipped .pos files of orangecrab-r021 and fomu-pvt: 0 of 27
+virtual modules appear) — so virtual modules are excluded and
+listed, never emitted. Footprints whose designator is an
+unannotated placeholder (``REF**`` and its ``<letters>**`` family —
+KiCad's pre-annotation designator) are skipped and listed as
+skipped-unannotated: KiCad's position files omit them, and a CPL
+full of duplicate placeholder designators would draw a fab question
+at best (Finding 6; the ``G***`` graphics designator is a different
+shape and is emitted, as KiCad's own files carry it). The coverage
+report never lets an empty CPL pass silently: it carries an explicit
+warning when no footprints were found at all, and when footprints
+were found but none could be emitted.
+
+Mid X passes through unchanged, and so does the TOP-side rotation
+(apart from a *known* table offset). The BOTTOM-side rotation does
+not: it is mirrored, ``(180 - stored + offset) % 360``. The earlier
+claim that KiCad stores bottom footprints pre-mirrored, making the
+stored rotation directly submittable, was contradicted by the only
+real bottom-side production data in the corpus: both corne variants
+ship JLCPCB CPLs placing all 164 parts on the bottom, and every
+submitted rotation in those files equals ``(180 - stored) % 360``
+(164/164 on both boards — real-board benchmark Finding 5), which is
+also the formula practitioner documentation for the JLCPCB CPL
+states. Pass-through agreed only on the parts stored at 90/270,
+where the two formulas coincide, and would have been wrong on
+125-127 of 164 parts per board. Two limits on that evidence, stated
+plainly: the corne CPLs are production files shipped in the project
+repo, not records of a verified order, and both boards come from
+one project and one toolchain. Real-order confirmation is still
+outstanding (issue #2); until it lands, the mirror formula stands
+on the shipped-production-file evidence. The mirror is the base
+transform (like the Mid Y negation below), not an offset: it
+applies whether or not the footprint is in the offset table.
+Layer is reported as Top/Bottom from the footprint's copper
 side (F.* -> Top, B.* -> Bottom).
 
 Mid Y is the exception: it is the NEGATION of the stored board Y.
@@ -34,8 +70,9 @@ the X axis.
 Footprints marked ``board_only`` or ``exclude_from_pos_files`` are not
 emitted (they are not placed parts — Preflight's convention); they are
 listed in the coverage report's ``excluded`` list so nothing vanishes
-silently. Footprints with no reference, or no readable ``(at ...)``,
-are likewise listed under ``skipped``, never guessed.
+silently. Footprints with no reference, an unannotated placeholder
+reference, or no readable ``(at ...)``, are likewise listed under
+``skipped``, never guessed.
 """
 
 import csv
@@ -57,6 +94,12 @@ _POLARISED_PATTERNS = [re.compile(p, re.I) for p in (
     r"Polar", r"BAT", r"Battery",
 )]
 _POLARISED_REF_PREFIXES = ("D",)  # diodes / LEDs in standard annotation
+
+# Unannotated placeholder designator: KiCad's pre-annotation shape is
+# a letter prefix followed by exactly two asterisks (REF**, R**, ...).
+# The graphics designator G*** (three asterisks) is NOT a placeholder
+# of this family — KiCad's own position files carry it — and is emitted.
+_PLACEHOLDER_REF = re.compile(r"[A-Za-z]+\*\*")
 
 
 @dataclass
@@ -125,9 +168,12 @@ def _num(value):
 def parse_pcb_footprints(text):
     """Extract placed footprints from .kicad_pcb text.
 
-    Returns (footprints, excluded, skipped): FootprintPos list,
-    [{ref, name, reason}] for board_only / exclude_from_pos_files, and
-    [{name, reason}] for no-reference / no-position footprints.
+    Both footprint node spellings are read: ``footprint`` (KiCad
+    6/7/8) and ``module`` (KiCad 5). Returns (footprints, excluded,
+    skipped): FootprintPos list, [{ref, name, reason}] for
+    board_only / exclude_from_pos_files / KiCad 5 virtual modules,
+    and [{name, reason}] for no-reference / placeholder-reference /
+    no-position footprints.
     """
     sexpr = preflight_bridge.sexpr_module()
     forms = sexpr.parse(text)
@@ -135,7 +181,9 @@ def parse_pcb_footprints(text):
     if root is None:
         raise ValueError("no (kicad_pcb ...) root form")
     footprints, excluded, skipped = [], [], []
-    for node in sexpr.children(root, "footprint"):
+    nodes = [(node, False) for node in sexpr.children(root, "footprint")]
+    nodes += [(node, True) for node in sexpr.children(root, "module")]
+    for node, is_module in nodes:
         name = node[1] if len(node) >= 2 and isinstance(node[1], str) else ""
         props = _properties(sexpr, node)
         ref = props.get("Reference", "").strip()
@@ -170,6 +218,21 @@ def parse_pcb_footprints(text):
             excluded.append({"ref": ref, "name": name,
                              "reason": "exclude_from_pos_files"})
             continue
+        if is_module and "virtual" in attr_tokens:
+            # KiCad 5 analogue of exclude_from_pos_files: KiCad's own
+            # position files omit virtual modules (module docstring).
+            excluded.append({"ref": ref, "name": name,
+                             "reason": "virtual (KiCad 5 module — not a "
+                                       "placed part; KiCad excludes it "
+                                       "from position files)"})
+            continue
+        if _PLACEHOLDER_REF.fullmatch(ref):
+            skipped.append({"name": name, "ref": ref,
+                            "reason": "unannotated placeholder designator "
+                                      f"{ref!r} — footprint was never "
+                                      "annotated in KiCad; not a placed "
+                                      "part (skipped-unannotated)"})
+            continue
         footprints.append(FootprintPos(
             ref=ref, name=name, value=value, x=x, y=y,
             rotation=rotation if rotation is not None else 0.0,
@@ -192,10 +255,15 @@ def generate_cpl(text, offsets_path=None, offsets=None):
 
     Returns (cpl_csv_text, coverage_dict). Rotation in the CPL is the
     stored rotation plus the table offset (mod 360) when the footprint
-    is in the table; otherwise the stored rotation, unchanged, with the
-    footprint flagged in coverage['flagged_unknowns']. Mid X is the
-    stored X; Mid Y is the stored Y negated (the KiCad position-file
-    convention JLCPCB expects — see the module docstring).
+    is in the table; otherwise the stored rotation with offset 0, and
+    the footprint flagged in coverage['flagged_unknowns']. Bottom-side
+    rotations are mirrored — (180 - stored + offset) % 360 — whether
+    or not the offset is known (the mirror is the base transform; see
+    the module docstring). Mid X is the stored X; Mid Y is the stored
+    Y negated (the KiCad position-file convention JLCPCB expects —
+    see the module docstring). The coverage dict's ``warnings`` list
+    is non-empty whenever the CPL is empty: an empty CPL always says
+    why, in plain words.
     """
     if offsets is None:
         offsets, table_meta = load_offsets(offsets_path)
@@ -215,13 +283,21 @@ def generate_cpl(text, offsets_path=None, offsets=None):
             flagged.append({
                 "ref": fp.ref, "footprint": fp.name, "polarised": fp.polarised,
                 "reason": ("polarised part with unknown offset — flagged, "
-                           "NOT rotated and never assumed symmetric"
+                           "no offset applied and never assumed symmetric"
                            if fp.polarised else
                            "footprint not in offset table — offset 0, flagged")})
         else:
             applied, is_known = offset, True
             known += 1
-        rotation = (fp.rotation + applied) % 360.0
+        if fp.layer == "Bottom":
+            # Mirror formula (module docstring): the submitted bottom
+            # rotation is (180 - stored + offset) % 360, observed on
+            # 328/328 real bottom-side parts in shipped production
+            # CPLs. Applies with offset 0 too — it is the base
+            # transform, not a table entry.
+            rotation = (180.0 - fp.rotation + applied) % 360.0
+        else:
+            rotation = (fp.rotation + applied) % 360.0
         # Not %g: that rounds to 6 significant digits and would emit a
         # stored 359.999999 as "360" (adversarial review Minor-1).
         rotation_text = f"{rotation:.6f}".rstrip("0").rstrip(".")
@@ -235,6 +311,7 @@ def generate_cpl(text, offsets_path=None, offsets=None):
                      "mid_x": fp.x, "mid_y": mid_y, "layer": fp.layer,
                      "stored_rotation": fp.rotation, "offset_applied": applied,
                      "offset_known": is_known, "offset_key": matched_key,
+                     "bottom_mirror_applied": fp.layer == "Bottom",
                      "rotation": rotation, "polarised": fp.polarised,
                      "pad_count": fp.pad_count})
     total = len(rows)
@@ -243,9 +320,25 @@ def generate_cpl(text, offsets_path=None, offsets=None):
         if r["ref"] in seen_refs and r["ref"] not in duplicate_refs:
             duplicate_refs.append(r["ref"])
         seen_refs.add(r["ref"])
+    found = total + len(excluded) + len(skipped)
+    warnings = []
+    if found == 0:
+        warnings.append(
+            "no footprints were found in this board file at all — the "
+            "CPL is empty because nothing could be read from the "
+            "board, not because the board has no parts (formats read: "
+            "KiCad 5 (module ...) and KiCad 6/7/8 (footprint ...))")
+    elif total == 0:
+        warnings.append(
+            f"the board has {found} footprint(s) but none could be "
+            "emitted — every one was excluded or skipped (see the "
+            "EXCLUDED / SKIPPED lists in this report); the CPL "
+            "contains only its header row")
     coverage = {
         "fix": "FIX-4 CPL_FIX", "fab": "jlcpcb",
         "offset_table": table_meta,
+        "footprints_found": found,
+        "warnings": warnings,
         "footprints_emitted": total,
         "with_known_offset": known,
         "unknown_offset": total - known,
@@ -280,6 +373,8 @@ def render_coverage_text(coverage):
         lines.append(f"  EXCLUDED {e['ref']} [{e['name']}]: {e['reason']}")
     for s in coverage["skipped"]:
         lines.append(f"  SKIPPED [{s['name']}]: {s['reason']}")
+    for w in coverage.get("warnings", []):
+        lines.append(f"  WARNING: {w}")
     return "\n".join(lines) + "\n"
 
 
