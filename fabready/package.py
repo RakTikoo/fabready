@@ -32,8 +32,9 @@ Validation verdicts:
   no zip is written (a zip that merely *looks* orderable is worse
   than none).
 - ``abstain`` — FabReady cannot tell what belongs in the package:
-  no Gerbers at all, two different files claiming the same layer,
-  or several BOM CSVs. The reason is stated; no zip is written.
+  no board in the folder, no Gerbers at all, two different files
+  claiming the same layer, or several BOM CSVs. The reason is
+  stated; no zip is written.
 
 ``ready`` means the package is complete, not that the board passes
 DFM — the claim scope in every report says so. Nothing is uploaded
@@ -263,8 +264,13 @@ def build_package(project_dir, out_dir=None, out_zip=None):
 
     Returns the report dict (also written as package_report.json/.txt
     next to where the zip would go). Raises ValueError for usage
-    errors the CLI turns into exit 3: no project, no board, or more
-    than one board (one board per order in this version).
+    errors the CLI turns into exit 3: no project directory, or more
+    than one board (one board per order in this version). A project
+    folder with NO board is not a usage error — it returns an
+    ``abstain`` verdict naming the cause (real-board benchmark,
+    2026-12-28: pointing package mode at a board-less plot folder
+    raised ValueError instead of returning the abstain every other
+    "cannot proceed" case returns).
     """
     project_dir = Path(project_dir)
     if not project_dir.is_dir():
@@ -273,7 +279,38 @@ def build_package(project_dir, out_dir=None, out_zip=None):
     boards = [rel for rel in discovered
               if rel.suffix.lower() == ".kicad_pcb"]
     if not boards:
-        raise ValueError(f"no .kicad_pcb board found under {project_dir}")
+        if out_zip:
+            zip_path = Path(out_zip)
+        else:
+            base = Path(out_dir) if out_dir else \
+                project_dir / agent_mode.DEFAULT_OUT_NAME
+            zip_path = base / "fab-package.zip"
+        report = {
+            "tool": "fabready package",
+            "run_at": _utcnow(),
+            "project": str(project_dir),
+            "board": None,
+            "fab": _fab_spec()["fab"],
+            "claim_scope": CLAIM_SCOPE,
+            "preflight_engine": None,
+            "stackup": {"copper_layers": [], "source": "no board found"},
+            "verdict": "abstain",
+            "reason": (
+                f"no .kicad_pcb board found under {project_dir} — "
+                "there is nothing to package; point package mode at "
+                "the folder holding the board (a plot/output folder "
+                "on its own has no board in it)"),
+            "missing": [],
+            "gerbers": {"included": [], "not_included": [], "deduped": []},
+            "drill_files": [],
+            "bom": None,
+            "cpl": None,
+            "outline_fix": None,
+            "zip": {"path": str(zip_path), "written": False,
+                    "entries": [], "size": None, "sha256": None},
+        }
+        _write_reports(report, zip_path.parent)
+        return report
     if len(boards) > 1:
         raise ValueError(
             "multiple boards found ("

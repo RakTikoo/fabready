@@ -293,6 +293,23 @@ class PackageAbstainTest(unittest.TestCase):
             self.assertIn("does not generate Gerbers", report["reason"])
             self.assertFalse(zip_path(project).exists())
 
+    def test_no_board_abstains_not_raises(self):
+        # Regression (real-board benchmark, 2026-12-28): pointing
+        # package mode at a board-less folder (the ULX3S plot folder)
+        # raised ValueError instead of returning an abstain verdict.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "plot-output"
+            folder.mkdir()
+            (folder / "board-F_Cu.gtl").write_text(
+                GERBER_SET["board-F_Cu.gtl"], encoding="utf-8")
+            report = package_mode.build_package(folder)
+            self.assertEqual(report["verdict"], "abstain")
+            self.assertIn("no .kicad_pcb board found", report["reason"])
+            self.assertFalse(report["zip"]["written"])
+            self.assertTrue(
+                (folder / "fabready-out" / "package_report.json").exists())
+            package_mode.render_text(report)  # must not raise
+
     def test_conflicting_layer_files_abstain(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = make_project(tmp, closed_board())
