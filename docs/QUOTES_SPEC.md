@@ -140,8 +140,8 @@ as `not quoted` for that supplier.
 flagged `SUBSTITUTED_PART` when the identity it was *not* anchored by
 contradicts the BOM:
 
-- anchored by LCSC number or by designator, but the quote line states
-  an MPN and the BOM states an MPN, and they differ; or
+- anchored by designator, but the quote line states an MPN and the
+  BOM states an MPN, and they differ; or
 - anchored by MPN or by designator, but the quote line is an LCSC
   line stating an LCSC number and the BOM states an LCSC number, and
   they differ.
@@ -149,6 +149,20 @@ contradicts the BOM:
 A substituted line is excluded from the cheapest marking (§5) and
 from that supplier's like-for-like total: it is not the part that was
 asked for, so its price is not evidence about the part's price.
+
+**Amendment (2026-12-28, during the build):** the first draft of
+this section also flagged an LCSC-number-anchored line whose stated
+MPN differed from the BOM's MPN. That is wrong for real BOMs: a BOM
+routinely pairs one manufacturer's MPN with an equivalent part's
+C-number (the esp-rust corpus BOM does exactly this), and when the
+supplier quotes the exact C-number the BOM asks for, the quoted part
+*is* the asked part. Such a line is instead flagged
+`MPN_DIFFERS_FROM_BOM` — informational (one of the BOM's two part
+fields is stale), and the offer still counts for cheapest and
+totals. A second line from the same supplier matching a BOM row that
+already has that supplier's offer is likewise not merged in: it is
+listed with the unmatched lines, reason stated, and the first line
+stands.
 
 ## 5. The comparison
 
@@ -171,8 +185,8 @@ Derived numbers — each one labelled derived, each one traceable:
   not cheapest-eligible, and a substituted offer (§4) is never
   eligible. An offer whose file states no stock is eligible and is
   marked `stock not stated in file` wherever it is used. Cheapest is
-  only marked when every eligible offer is priced in the same
-  currency (§6); otherwise the line says so instead of picking one.
+  only marked when the eligible offers' *stated* currencies do not
+  conflict (§6); otherwise the line says so instead of picking one.
 - **Quantity short**: a quote line whose quoted quantity is below the
   quantity needed is flagged `QUANTITY_SHORT` — suppliers quote the
   quantity they were given, and a stale cart is a real failure mode.
@@ -191,7 +205,12 @@ shown raw and flagged `PRICE_UNPARSEABLE`, and the line takes no
 part in cheapest or totals. Currency is taken from the file where
 the file states it (header suffix such as `(USD)`, or a currency
 symbol in the price cells); otherwise it is `null` ("not stated").
-No conversion is ever done.
+No conversion is ever done. Two different *stated* currencies among
+eligible offers block the cheapest marking and the like-for-like
+total; an unstated currency does not block either — the DigiKey and
+LCSC exports state none, Mouser's states USD — but a line whose
+cheapest marking relies on that compatibility says so ("cheapest
+assumes the file(s) that state no currency are priced in …").
 
 ## 7. Exit codes
 
