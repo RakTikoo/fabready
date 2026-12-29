@@ -68,6 +68,25 @@ per board — strong evidence from shipped production files, still
 short of the real-order evidence issue #2 asks for. Full record:
 `realboard/REPORT.md`, "Expansion round" section.
 
+**Fix round (2026-12-28, later still):** all expansion findings
+were fixed on `main` (after the 0.2.2 release; no new release).
+KiCad 5 `(module ...)` boards are read (accounting now balances
+on 15/15 boards; KiCad 5 `virtual` modules excluded as KiCad's
+position files exclude them; an empty CPL now always carries a
+plain warning); bottom-side rotation follows the mirror formula
+— the re-run reproduces both corne production CPLs exactly
+(rotation 164/164 each), while KiCad .pos bottom rotations now
+differ by exactly that mirror term (the two file types use
+different conventions; the CPL follows the submission files);
+`REF**` placeholder designators are skipped-unannotated; the BOM
+scrub re-reads the three misread dialects (quantity-less BOMs
+flag 0 rows, was 21/21; ferris 48 → 2 flags, both genuine); and
+package mode returns an abstain verdict on a board-less folder
+instead of raising. Mutations after the fixes: CPL scrambles
+20/20 + 22/22 (all expansion cases now applicable), outline gaps
+75/75, BOM 20/20. Suite 96 → 118 tests. Full record:
+`realboard/REPORT.md`, "Fix round" section.
+
 ## Alternatives compared
 
 | System | Shape | What we compare on |

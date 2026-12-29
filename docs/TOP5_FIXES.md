@@ -84,8 +84,15 @@ rotations failing EQ).
   Mid X, Mid Y, Layer, Rotation). Mid X is the stored X; Mid Y is the
   stored Y negated (KiCad's position-file convention — verified
   against esp-rust-board's shipped .pos files, 54/54, 2026-12-28).
-  Bottom-side mirroring follows KiCad's own convention (footprints
-  stored pre-mirrored).
+  Bottom-side rotations are mirrored: `(180 − stored + offset) %
+  360`. The earlier pass-through assumption was contradicted by the
+  only real bottom-side production data available — both corne
+  variants' shipped JLCPCB CPLs, where every one of the 328
+  bottom-side submitted rotations equals the mirror formula
+  (real-board benchmark Finding 5, 2026-12-28). Those files are
+  shipped production files, not verified order records, so
+  real-order confirmation (issue #2) is still outstanding; the
+  formula follows the production-file evidence until then.
 - **Verify:** CPL re-validated by Preflight (all board parts present,
   no unknown/duplicate refs); rotation table coverage % reported;
   a rotation visual-check sheet (per-footprint orientation markers)
@@ -99,6 +106,16 @@ rotations failing EQ).
 - **Answers:** BOM_MISSING_MPN / BOM_PLACEHOLDER_MPN, PART_OUT_OF_STOCK /
   PART_OBSOLETE, and JLCPCB Basic-vs-Extended cost/stock risk — from
   live LCSC data, not Preflight's offline sample dataset.
+- **Dialects (report-only mode, 2026-12-28):** before any check, the
+  scrub re-reads the BOM's own columns (Preflight's parser takes the
+  first header matching each field): a quantity-less BOM (JLCPCB's
+  own format) has no quantity to mismatch — quantity is the
+  designator count; a populated second LCSC column shadowed by an
+  empty first one is read from the populated column; the `PN` /
+  `PN_1` and `Quantity Per PCB` header spellings are recognised.
+  The re-read is disclosed in the report and never overrides a
+  populated column the parser picked (real-board benchmark
+  Finding 7).
 - **Transform, in strict order:**
   1. Fill a missing LCSC number only when the schematic MPN maps to
      exactly one LCSC part.

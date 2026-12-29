@@ -38,7 +38,9 @@ validated fab-ready package.
 - `python -m fabready cpl BOARD.kicad_pcb` — FIX-4 CPL generation in
   JLCPCB format, with a coverage report. The rotation-offset table is
   deliberately empty until entries are verified against real orders:
-  unknown footprints pass through unrotated and flagged, never guessed.
+  unknown footprints get offset 0 and are flagged, never guessed
+  (bottom-side rotations follow the documented mirror formula —
+  see `docs/TOP5_FIXES.md` FIX-4).
 - `python -m fabready outline-snap BOARD.kicad_pcb [--out NEW.kicad_pcb]`
   — FIX-2 board-outline endpoint snapping, **conservative v1**: it snaps
   only a single open chain of root-level `gr_line` items on Edge.Cuts
@@ -105,12 +107,14 @@ validated fab-ready package.
   documented behaviour before the runner was executed.
   `python3 benchmark/run_benchmark.py` re-runs them against the CLI;
   the repo suite runs the corpus as a test. All 24 cases match at
-  0.2.0 — measured results on the
+  0.2.2 — measured results on the
   [proof page](https://raktikoo.github.io/fabready/proof.html).
-  Synthetic inputs only: the real-board corpus planned in
-  `docs/BENCHMARK.md` is still not built, and nothing here claims
-  its coverage.
-- 96 tests, stdlib only: `python3 -m unittest discover -s tests`
+  A second corpus of 15 real open-source boards also runs against
+  the tool (`realboard/`, sources and licences in
+  `realboard/SOURCES.md`, full record in `realboard/REPORT.md`);
+  it found real defects the synthetic corpus could not, and its
+  findings drive the fix rounds recorded there.
+- 118 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of

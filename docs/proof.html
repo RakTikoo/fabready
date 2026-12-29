@@ -105,12 +105,12 @@ found things the synthetic corpus could not:</p>
 
 <table>
   <tr><th>Measured on real boards</th><th>Result</th></tr>
-  <tr><td>CPL accounting (emitted + excluded + skipped = footprints)</td><td>Balanced on 8 of 15 boards — the 8 in current KiCad formats. The 7 KiCad 5 boards are Finding 1 below.</td></tr>
-  <tr><td>CPL vs the boards' own position files / shipped CPLs</td><td>Where both exist: rotations and layers match (esp-rust-board 54/54; ULX3S 206/206), and per-part positions match exactly once a single constant origin difference between the export and the board file is removed (164/164, 164/164, 206/206; 63/65 on Sofle Pico, whose shipped files have drifted from its board file in both directions).</td></tr>
-  <tr><td>Bottom-side rotation</td><td>See Finding 2 — the shipped production files contradict FabReady's current pass-through behaviour.</td></tr>
+  <tr><td>CPL accounting (emitted + excluded + skipped = footprints)</td><td>Balanced on 8 of 15 boards in the 0.2.2 run — the 8 in current KiCad formats. After the fix round below (on <code>main</code>, not yet released), balanced on <strong>15 of 15</strong> (1,423 emitted + 175 excluded + 8 skipped = 1,606).</td></tr>
+  <tr><td>CPL vs the boards' own position files / shipped CPLs</td><td>Where both exist: rotations and layers match (esp-rust-board 54/54; ULX3S 206/206), and per-part positions match exactly once a single constant origin difference between the export and the board file is removed (164/164, 164/164, 206/206; 63/65 on Sofle Pico, whose shipped files have drifted from its board file in both directions). After the fix round, the shipped production CPLs are reproduced exactly on rotation too (164/164 on both corne boards).</td></tr>
+  <tr><td>Bottom-side rotation</td><td>See Finding 2 — the shipped production files contradicted the 0.2.2 pass-through behaviour; the mirror formula is now applied on <code>main</code> (fix round below).</td></tr>
   <tr><td>Outline verdicts on unmodified boards</td><td>13 abstentions (unmodelled geometry or disjoint chains — flag, nothing written) and 2 already-closed clean no-ops. No board file was modified by any run.</td></tr>
   <tr><td>Mutation series on the real boards</td><td>Outline gaps 75/75 (15 boards × 5 gap sizes), CPL rotation scrambles 28/28 applicable cases, BOM mutations 20/20.</td></tr>
-  <tr><td>BOM scrub on 7 real BOMs</td><td>No crash and no substitution proposal for any real part on any BOM. Flag quality is Finding 3.</td></tr>
+  <tr><td>BOM scrub on 7 real BOMs</td><td>No crash and no substitution proposal for any real part on any BOM. Flag quality was Finding 3; after the fix round the false-flag patterns are gone (21 → 0, 21 → 0, 48 → 2 flags, the 2 genuine).</td></tr>
 </table>
 
 <p><strong>Finding 1 — CPL generation silently emits an empty CPL
@@ -121,8 +121,18 @@ with no parts" — on 7 of the 15 boards (679 footprints). The
 outline checker works on the same boards; the gap is specific to
 the footprint-reading path. This affects a common real-world case:
 long-lived open-hardware projects whose designs were last saved
-by KiCad 5. It is recorded here as a known defect, not fixed in
-0.2.2.</p>
+by KiCad 5. It was recorded here as a known defect, not fixed in
+0.2.2. <strong>Fixed on <code>main</code> after 0.2.2 (2026-12-28,
+not yet in a release):</strong> <code>(module ...)</code>
+footprints are read, KiCad 5 <code>virtual</code> modules are
+excluded the way KiCad's own position files exclude them, and an
+empty CPL now carries a plain warning saying why — the seven
+KiCad 5 boards account for their 679 previously invisible
+footprints between them (623 emitted; the rest excluded or
+skipped, each with a stated reason), and accounting balances on
+all 15 boards. Placeholder
+designators (<code>REF**</code>) are likewise no longer emitted;
+they are listed as skipped-unannotated.</p>
 
 <p><strong>Finding 2 — bottom-side rotations in shipped production
 files follow a mirror formula FabReady does not apply.</strong>
@@ -137,7 +147,19 @@ boards come from one project and toolchain — so this is strong
 evidence, still short of the real-order confirmation FabReady's
 issue #2 asks for. The per-part reel offset table remains empty
 and unverified, exactly as before: every emitted part is flagged
-"unknown offset" rather than guessed.</p>
+"unknown offset" rather than guessed. <strong>Fixed on
+<code>main</code> after 0.2.2 (2026-12-28, not yet in a
+release):</strong> bottom-side rotations are now emitted as
+<code>(180 − stored + offset) % 360</code>, and the re-run
+reproduces both shipped production CPLs exactly — rotation
+164/164 on each board. Real-order confirmation is still
+outstanding; the formula follows the shipped production files
+until it lands. (KiCad's own .pos files carry the stored
+rotation for bottom parts, so against .pos files the bottom
+rotations now differ by exactly that mirror term — the two file
+types use different conventions, and the CPL follows the
+submission files. Recorded in full in
+<code>realboard/REPORT.md</code>.)</p>
 
 <p><strong>Finding 3 — the BOM scrub misreads three real BOM
 dialects.</strong> On BOMs with no quantity column (JLCPCB's own
@@ -149,7 +171,14 @@ missing). Manufacturer part numbers under a bare <code>PN</code>
 header are not recognised (47/47 rows flagged missing an MPN they
 carry). The scrub's proposals stayed safe — none, on any real
 BOM — but a user would have to wade through false flags to learn
-that.</p>
+that. <strong>Fixed on <code>main</code> after 0.2.2 (2026-12-28,
+not yet in a release):</strong> the scrub re-reads the BOM's own
+columns before checking — a quantity-less BOM gets no quantity
+check, a populated second LCSC column is read when the first is
+empty, and the <code>PN</code> and <code>Quantity Per PCB</code>
+spellings are recognised. Re-run: the two corne BOMs flag 0 rows
+(was 21 each), the ferris BOM flags 2 (was 48; both genuine),
+and no real BOM gains a proposal.</p>
 
 <h2>Known misses</h2>
 
@@ -184,7 +213,7 @@ to. The full machine-readable record of the recorded run is
 cd fabready
 git clone https://github.com/RakTikoo/kicad-preflight ../kicad-preflight
 FABREADY_PREFLIGHT_SRC=../kicad-preflight python3 benchmark/run_benchmark.py
-python3 -m unittest discover -s tests   # 96 tests, incl. this corpus</code></pre>
+python3 -m unittest discover -s tests   # 118 tests, incl. this corpus</code></pre>
 
 <h2>Honest limits</h2>
 
@@ -194,7 +223,7 @@ python3 -m unittest discover -s tests   # 96 tests, incl. this corpus</code></pr
   <li><strong>Part-risk flags measure the SAMPLE-dataset path.</strong> The bundled dataset is labelled SAMPLE and its stock/status values are fictional; the corpus measures that the flagging logic fires, not anything about real parts. Live part lookup is not built.</li>
   <li><strong>One CPL case uses a synthetic offset table</strong>, labelled as such, because the shipped table is empty until entries are verified against real orders. It measures the code path, not a real rotation.</li>
   <li><strong>Real boards are measured separately</strong> — see the real-board section above and <code>realboard/REPORT.md</code> in the repository (15 boards, sources and licences in <code>realboard/SOURCES.md</code>). The mutation classes there are smaller than the <code>docs/BENCHMARK.md</code> plan's 20-variant bar for the CPL and BOM series on most boards, and two of the plan's mutation classes (zone fill, silk over pad) belong to FIX-1 and FIX-3, which are not built.</li>
-  <li><strong>Still not measured:</strong> FIX-1 and FIX-3 (not built), fab acceptance of a produced package, time saved, engineering-question rates, and KiCad 9/10 boards (none in either corpus; the KiCad 5 gap in Finding 1 is separate and measured). Anything not measured here is reported as not measured, never estimated.</li>
+  <li><strong>Still not measured:</strong> FIX-1 and FIX-3 (not built), fab acceptance of a produced package, time saved, engineering-question rates, and KiCad 9/10 boards (none in either corpus). KiCad 5 boards are in the real-board corpus and, after the fix round, are read. Anything not measured here is reported as not measured, never estimated.</li>
   <li><strong>Our numbers only.</strong> This page reports FabReady's measured behaviour on FabReady's corpus. It makes no claim about any other tool.</li>
 </ul>
 
