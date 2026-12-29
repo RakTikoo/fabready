@@ -53,6 +53,21 @@ follow-up fixed the package-mode BOM discovery gap (Finding 3:
 content-based discovery; the real esp BOM is now found). Detail in
 `realboard/REPORT.md`, "Follow-up" section.
 
+**Expansion round (2026-12-28, later still):** the real-board
+corpus grew from 4 to 15 boards (11 more openly licensed OSHW
+projects; sources and licences in `realboard/SOURCES.md`). The
+expansion found a new defect the first round could not reach:
+**CPL generation silently emits an empty CPL on KiCad 5
+(`(module ...)` format) boards** — 0 parts, no error, on 7 of the
+15 boards (679 footprints). It also produced the first
+discriminating bottom-side rotation evidence: on the two corne
+variants' shipped JLCPCB CPLs (164 bottom-side parts each), every
+submitted rotation equals the `(180 − stored) % 360` mirror
+formula, so pass-through would be wrong on 125–127 of 164 parts
+per board — strong evidence from shipped production files, still
+short of the real-order evidence issue #2 asks for. Full record:
+`realboard/REPORT.md`, "Expansion round" section.
+
 ## Alternatives compared
 
 | System | Shape | What we compare on |

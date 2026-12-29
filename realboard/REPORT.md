@@ -5,8 +5,8 @@ Preflight engine from the sibling checkout. Harness:
 `realboard/run_realboard.py`; raw record: `realboard/results.json`.
 Expectations were written from the documented behaviour (README,
 docs/TOP5_FIXES.md, docs/BENCHMARK.md) before the harness ran.
-Nothing in this record is published; it is a working record in a
-scratch clone.
+This record is kept in the repository under `realboard/` (first
+committed with the 2026-12-28 fix push, `1144a68`).
 
 ## Boards used (test inputs only — not redistributed)
 
@@ -251,4 +251,265 @@ file; `results.json` now holds the post-fix re-run.
    Done — see the follow-up section above.
 5. KiCad 9/10 real boards, and the ≥20-variant classes for the
    remaining plan mutations (zones, silk) if those fix classes are
-   ever built.
+   ever built. (Corpus size itself is addressed by the expansion
+   round below: 4 → 15 boards.)
+
+## Expansion round (2026-12-28): 4 → 15 boards
+
+Measured against FabReady 0.2.2 (repo head `a341a8a`, the release
+commit) with the same harness, generalised so any board shipping
+KiCad position files (CSV or legacy text `.pos`) or a shipped
+JLCPCB CPL can be compared field-by-field. `results.json` now
+holds this round's full record (the previous post-fix record is
+preserved in git history). New boards were sourced as tarballs of
+exact commits with licences read from the extracted trees —
+sources, SHAs and licences in `realboard/SOURCES.md`. Boards are
+test inputs only and are not redistributed.
+
+| Board | Source | Licence | Format | Footprints |
+|---|---|---|---|---|
+| corne-cherry | foostan/crkbd @ 1747b26 | CC BY 4.0 + MIT | KiCad 7-era (20221018) | 180 |
+| corne-chocolate | foostan/crkbd @ 1747b26 | CC BY 4.0 + MIT | KiCad 7-era (20221018) | 180 |
+| lily58-pro | kata0510/Lily58 @ 58c6497 | MIT | KiCad 5 (20171130) | 87 |
+| sofle-pico | josefadamcik/SofleKeyboard @ fb294f7 | MIT | KiCad 7-era (20221018) | 116 |
+| sofle-rgb | josefadamcik/SofleKeyboard @ fb294f7 | MIT | KiCad 5 (20171130) | 97 |
+| orangecrab-r021 | orangecrab-fpga/orangecrab-hardware @ c511d56 | CERN OHL v1.2 | KiCad 5 (20171130) | 163 |
+| fomu-pvt | im-tomu/fomu-hardware @ 9fdebed | CC BY-SA 4.0 + TAPR OHL 1.0 | KiCad 5 (20171130) | 55 |
+| ulx3s | emard/ulx3s @ 6a92cec | MIT-style | KiCad 7-era (20221018) | 235 |
+| ferris-01-base | pierrechevalier83/ferris @ abc96ad | Solderpad 2.1 | KiCad 5 (20171130) | 98 |
+| ferris-02-bling | pierrechevalier83/ferris @ abc96ad | Solderpad 2.1 | KiCad 5 (20171130) | 145 |
+| framework-microcontroller | FrameworkComputer/ExpansionCards @ 2904a95 | CC BY 4.0 | KiCad 5 (20171130) | 34 |
+
+### Per-board results (unmodified boards)
+
+Corpus totals: 15 boards, 1,606 footprint nodes, 804 emitted,
+121 excluded, 2 skipped. No run crashed on any board, and every
+board file was byte-identical after all runs.
+
+| Board | CPL emitted / excluded / skipped | Every footprint accounted | FIX-2 outline verdict |
+|---|---|---|---|
+| esp-rust-board | 54 / 42 / 0 | yes (96) | abstain — unmodelled items (gr_arc, gr_circle) |
+| upsy-desky | 45 / 3 / 0 | yes (48) | abstain — unmodelled item (gr_rect) |
+| piantor left | 29 / 7 / 0 | yes (36) | abstain — unmodelled items (gr_arc) |
+| piantor right | 29 / 7 / 0 | yes (36) | abstain — unmodelled items (gr_arc) |
+| corne-cherry | 166 / 14 / 0 | yes (180) | abstain — unmodelled items (gr_arc, gr_circle, gr_curve) |
+| corne-chocolate | 166 / 14 / 0 | yes (180) | abstain — unmodelled items (gr_arc, gr_circle, gr_curve) |
+| lily58-pro | **0 / 0 / 0** | **no (87)** | already closed — clean no-op |
+| sofle-pico | 99 / 15 / 2 | yes (116) | abstain — unmodelled items (gr_arc) |
+| sofle-rgb | **0 / 0 / 0** | **no (97)** | abstain — 30 disjoint Edge.Cuts chains (notch/slot/cutout candidates) |
+| orangecrab-r021 | **0 / 0 / 0** | **no (163)** | abstain — unmodelled items (gr_arc) |
+| fomu-pvt | **0 / 0 / 0** | **no (55)** | abstain — unmodelled items (gr_arc) |
+| ulx3s | 216 / 19 / 0 | yes (235) | already closed — clean no-op |
+| ferris-01-base | **0 / 0 / 0** | **no (98)** | abstain — unmodelled items (gr_arc) |
+| ferris-02-bling | **0 / 0 / 0** | **no (145)** | abstain — unmodelled items (gr_arc) |
+| framework-microcontroller | **0 / 0 / 0** | **no (34)** | abstain — unmodelled items (gr_arc) |
+
+### Finding 4 (defect): CPL generation silently emits an empty CPL on KiCad 5 boards
+
+Every KiCad 5 board in the corpus (file version 20171130, which
+stores footprints as `(module ...)` instead of `(footprint ...)`)
+produced an **empty CPL with no error**: 0 emitted, 0 excluded,
+0 skipped, against 34–163 real footprints per board — 679
+footprints across 7 boards. The cause is visible in the code:
+`fabready/fixes/cpl_fix.py` iterates only
+`children(root, "footprint")`, so `(module ...)` footprints are
+never seen, and nothing in the coverage report says the board's
+format was not understood — the report reads as "a board with no
+parts". A user running FabReady on a KiCad 5 design (or a KiCad
+6/7 design saved from one, a common case for long-lived OSHW
+projects) would receive an empty CPL file and no warning. The
+FIX-2 outline analyser, which reads root-level items rather than
+footprints, works on the same boards (abstain / already-closed
+verdicts above, all expectations met), so the gap is specific to
+the footprint-reading path. Recorded with evidence; **not fixed
+in this round**, per the round's rules.
+
+Polarised-part behaviour held on every board where CPL generation
+ran: 100 polarised parts flagged across corne-cherry (4),
+corne-chocolate (4), sofle-pico (61) and ulx3s (31), plus the
+original boards' 11 (111 in total) — none rotated (offset 0,
+output = stored).
+
+### CPL vs ground truth (expansion boards)
+
+Six expansion boards ship ground truth. Two kinds: KiCad position
+files (sofle-pico, orangecrab-r021, fomu-pvt, ulx3s) and shipped
+JLCPCB CPL files (corne-cherry, corne-chocolate — the CPL in each
+variant's `jlcpcb/production_files/` folder).
+
+| Board | Truth rows | FabReady rows | Ref sets | Mid X / Mid Y | Rotation | Layer |
+|---|---|---|---|---|---|---|
+| corne-cherry (CPL) | 164 | 165 | differ by the G*** logo only | 0 / 0 raw; **164/164 after one constant translation** (dx +166.86, dy −95.15 mm) | see Finding 5 | 164/164 |
+| corne-chocolate (CPL) | 164 | 165 | differ by the G*** logo only | 0 / 0 raw; **164/164 after one constant translation** (same origin) | see Finding 5 | 164/164 |
+| sofle-pico (.pos) | 94 | 97 | **differ both ways** (see below) | 63 of 65 shared refs agree after one constant translation | 64/65 shared refs | 64/65 shared refs |
+| orangecrab-r021 (.pos) | 144 | 0 | — | — | — | — (Finding 4) |
+| fomu-pvt (.pos) | 38 | 0 | — | — | — | — (Finding 4) |
+| ulx3s (.pos) | 206 | 216 | 10 extra refs in FabReady output | 0 / 0 raw; **206/206 after one constant translation** (dx +94.10, dy −112.22 mm) | **206/206** | **206/206** |
+
+Reading the position columns: on all three boards where CPL
+generation ran and truth exists, the raw X/Y differences are a
+single constant translation (the truth files were exported
+against a different placement origin than the board-file
+coordinates FabReady reads), and after removing that one
+translation the per-part positions agree exactly — 164/164,
+164/164, 206/206, and 63/65 on sofle-pico. The transform itself
+(including the fixed Mid Y negation) is consistent with every
+position file in the corpus; the origin a given fab export used
+is not something the board file records, so the raw-column zeros
+are an origin difference, not per-part error.
+
+ULX3S extra refs: FabReady emits H1–H4 (mounting holes), J1–J5
+and LCD1, which the project's own position files do not list.
+The position files were exported by KiCad 5.1.9 in 2021 and the
+board file has since been re-saved in a newer format, so the
+record cannot distinguish "board changed after export" from
+"exclusion attributes lost in conversion"; the fact recorded is
+that a CPL from the current board file carries 10 rows the
+project's shipped placement data does not.
+
+Sofle Pico's position files do not describe the current board
+file exactly, in either direction: 29 truth refs (D51 and up —
+diodes) are absent from FabReady's CPL, and 32 CPL refs (LED1–
+LED29, J4, J7, REF** — see Finding 6) are absent from the files.
+Of the 65 refs present in both, 63 agree in position (after the
+constant translation) and 64 in rotation and layer. The
+comparison on this board measures file-vs-board drift as much as
+FabReady, so no verdict is drawn from it beyond the counts.
+(FabReady's own exclusions on this board were explicit and
+correct: 15 footprints excluded with reasons — through-hole and
+`exclude_from_pos_files` parts — and 2 reference-less clipboard
+footprints skipped with reasons; those 2 are the same footprints
+KiCad's files list with an empty reference.)
+
+### Finding 5 (evidence): bottom-side rotation follows the mirror formula on 328 real parts
+
+The first round left bottom-side rotation **not verified**: the
+corpus held one bottom-side graphic at 180°, which cannot
+discriminate, while practitioner documentation claimed the CPL
+rotation for a bottom part must be `(180 − stored) % 360`, not
+FabReady's pass-through. The corne boards settle the descriptive
+question for shipped production files. Both variants are
+reversible PCBs whose shipped CPLs place **all 164 parts on the
+bottom side**. Comparing FabReady's pass-through output against
+those CPLs, rotation by rotation:
+
+- pass-through agrees on 39/164 (cherry) and 37/164 (chocolate) —
+  exactly the parts stored at 90°/270°, where the two formulas
+  coincide;
+- the mirror formula `(180 − submitted) = FabReady's stored`
+  agrees on **164/164 on both boards** — i.e. every submitted
+  rotation equals `(180 − stored) % 360`, with no exceptions
+  among the 328 bottom-side parts where the formulas differ or
+  coincide.
+
+So on the only real bottom-side production data in the corpus,
+FabReady's bottom-side rotations would be wrong on 125–127 of
+164 parts per board (every part not stored at 90°/270°), by exactly
+the mirror term the practitioner documentation describes. Two
+limits on this evidence, stated plainly: the corne CPLs are
+production files shipped in the project repo (in the folder the
+project designates for JLCPCB production), not records of a
+verified order; and both boards come from one project and one
+toolchain, so this is strong evidence about that toolchain's
+submissions, not yet the real-order evidence issue #2 asks for.
+The label on issue #2 should change from "documented conflict"
+to "directly observed on shipped production files; real-order
+confirmation still outstanding". **No code change in this
+round** — the transform change is a product decision that
+belongs with the issue #2 evidence standard.
+
+### Finding 6 (minor): placeholder designators are emitted
+
+On sofle-pico, three unannotated footprints that carry no
+`board_only` / `exclude_from_pos_files` attribute are emitted
+into the CPL under the literal placeholder designator `REF**`
+(three rows, one designator). KiCad's own position files omit
+them. A CPL with duplicate placeholder designators would draw a
+fab question at best. (Three further `REF**` footprints on the
+same board do carry `board_only` and were correctly excluded.)
+Recorded; not fixed in this round.
+
+### BOM scrub on six more real BOMs (baselines, no mutations)
+
+| BOM | Rows | Flag codes (count) | Proposals |
+|---|---|---|---|
+| corne-cherry (JLCPCB format) | 21 | BOM_QUANTITY_MISMATCH ×21 | 0 |
+| corne-chocolate (JLCPCB format) | 21 | BOM_QUANTITY_MISMATCH ×21 | 0 |
+| orangecrab-r021 (KiCad export) | 47 | BOM_MISSING_MPN ×47, BOM_MISSING_LCSC ×47 | 0 |
+| fomu-pvt (KiCad export) | 55 | BOM_MISSING_LCSC ×52, PART_NOT_IN_SAMPLE_DATA ×40, BOM_MISSING_MPN ×12, BOM_PLACEHOLDER_MPN ×3 | 0 |
+| ulx3s (multi-vendor sheet) | 62 | BOM_QUANTITY_MISMATCH ×52, PART_NOT_IN_SAMPLE_DATA ×51, BOM_MISSING_LCSC ×43, BOM_ROW_WITHOUT_REFERENCES ×10 | 0 |
+| ferris-01-base (JLCPCB format) | 16 | BOM_QUANTITY_MISMATCH ×16, BOM_MISSING_MPN ×16, BOM_MISSING_LCSC ×16 | 0 |
+
+No BOM crashed the scrub, and no substitution or fill proposal
+was produced for any real part — the precision-critical behaviour
+held on all six. The flag patterns, though, expose three
+format-coverage gaps, recorded as Finding 7.
+
+### Finding 7 (format coverage): FIX-5 misreads three real BOM dialects
+
+1. **Quantity-less BOMs are flagged on every row.** JLCPCB's own
+   BOM format (Comment / Designator / Footprint / LCSC) carries
+   no quantity column — quantity is the designator count. On both
+   corne BOMs and the ferris BOM, every row's parsed quantity is
+   empty (`qty_raw = ''`), and every row is flagged
+   BOM_QUANTITY_MISMATCH (21/21, 21/21, 16/16). ULX3S's sheet
+   names the column "Quantity Per PCB", which the header aliases
+   do not cover, so 52 of its rows hit the same flag. A quantity
+   check that fires on 100% of a valid format's rows is noise on
+   exactly the BOM dialect that accompanies a JLCPCB CPL.
+2. **A second LCSC column is shadowed.** The ferris BOM carries
+   its LCSC numbers in a ` LCSC Part #` column while its `LCSC`
+   column is empty; the parser takes the first matching column,
+   so all 16 rows are flagged BOM_MISSING_LCSC despite every row
+   carrying a C-number.
+3. **Bare `PN` is not an MPN alias.** OrangeCrab's BOM carries
+   manufacturer part numbers under `PN` / `PN_1`; the alias set
+   has `partnumber` but not `pn`, so all 47 rows are flagged
+   BOM_MISSING_MPN despite carrying part numbers. (Its
+   BOM_MISSING_LCSC flags are true: the BOM carries no LCSC
+   numbers.)
+
+Recorded with the parsed values as evidence; not fixed in this
+round.
+
+### Mutation series (expansion)
+
+| Series | Cases | Passed | Notes |
+|---|---|---|---|
+| CPL rotation scramble (original boards) | 20 | **20** | unchanged from the first round |
+| CPL rotation scramble (expansion boards) | 8 applicable | **8** | corne ×2, sofle-pico, ulx3s (k=1 @ +90°, k=2 @ −90° each); the 7 KiCad 5 boards are not applicable (empty base CPL, Finding 4) — 14 cases recorded not-applicable, not failed |
+| Outline gap (all 15 boards × 5 gaps) | 75 | **75** | snap at ≤ 0.24 mm, abstain at 0.26 / 1.0 mm, on every board including the KiCad 5 set |
+| BOM mutations (real esp BOM) | 20 | **20** | unchanged from the first round |
+
+### Package mode (expansion projects)
+
+| Project | Verdict | Notes |
+|---|---|---|
+| orangecrab-r021 | abstain | Gerbers ship only inside a zip; package mode found no loose Gerber/drill files and abstained with the export instruction — the documented behaviour |
+| corne-cherry | abstain | same (production Gerbers zipped) |
+| ulx3s-plot | error (recorded) | pointed at the plot folder alone, `build_package` raised `ValueError: no .kicad_pcb board found` instead of returning an abstain verdict — an inconsistency in how the no-board case is reported, recorded as observed |
+
+The original three package runs are unchanged (esp incomplete
+for the one genuine reason — U2 has no LCSC number; upsy-desky
+and piantor abstain for want of Gerbers). No board file was
+modified by any package run.
+
+### Not measured (unchanged honesty list)
+
+- Package acceptance by a fab's online viewer; time saved;
+  first-pass EQ rate (user-test metrics).
+- Bottom-side Mid X (still one graphic sample class of evidence;
+  the corne CPLs' X values agree with FabReady's after the
+  constant translation on all 164 bottom parts per board, which
+  adds bottom-side X evidence for the pass-through convention on
+  those boards — recorded here as an observation, not a verdict).
+- Per-part reel offsets: still unverified, table still empty.
+- KiCad 9/10 boards: still none in the corpus.
+- Zone-fill and silk-over-pad mutation classes (FIX-1 / FIX-3
+  not built).
+
+### Suite
+
+Repo test suite after this round: **96 tests, OK** (unchanged —
+this round added no repo tests; the harness lives in
+`realboard/`).
