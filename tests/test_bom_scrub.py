@@ -14,6 +14,93 @@ PREFLIGHT_SAMPLES = (Path.home() / "workspace" / "agentic-spikes" /
                      "kicad-preflight-src" / "samples")
 
 
+def _codes(report):
+    codes = {}
+    for f in report["flagged"]:
+        codes[f["code"]] = codes.get(f["code"], 0) + 1
+    return codes
+
+
+class BomDialectTest(unittest.TestCase):
+    """Regression for Finding 7 (real-board benchmark, 2026-12-28):
+    three real BOM dialects were misread by the parser's first-match
+    column rule and flagged on every row. Shapes below follow the
+    real BOMs named in each test."""
+
+    def test_quantity_less_jlcpcb_format_not_flagged(self):
+        # corne / ferris dialect: Comment,Designator,Footprint,LCSC —
+        # no quantity column at all; quantity IS the designator count.
+        text = ("Comment,Designator,Footprint,LCSC\n"
+                "100n,\"C1,C2\",C_0402_1005Metric,C15262\n"
+                "10k,\"R1,R2,R3\",R_0402_1005Metric,C25804\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertFalse(report["dialect"]["quantity_column_present"])
+        self.assertNotIn("BOM_QUANTITY_MISMATCH", _codes(report))
+        self.assertEqual(report["summary"]["flagged"], 0)
+
+    def test_quantity_per_pcb_header_recognised(self):
+        # ULX3S dialect: the quantity column is headed
+        # "Quantity Per PCB". A matching row is clean; a genuinely
+        # wrong quantity is still flagged.
+        text = ("References,Quantity Per PCB,Value,Footprint,MPN,LCSC\n"
+                "\"B0 B1 B2\",3,PTS645,SW_SPST,PTS645SL50,C221877\n"
+                "\"R1,R2\",5,10k,R_0402_1005Metric,RC0402FR-0710KL,C25804\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertTrue(report["dialect"]["quantity_column_present"])
+        self.assertEqual(report["dialect"]["reread_columns"].get("qty"),
+                         "Quantity Per PCB")
+        self.assertEqual(_codes(report).get("BOM_QUANTITY_MISMATCH"), 1)
+        bad = [rr for rr in report["rows"]
+               if any(i["code"] == "BOM_QUANTITY_MISMATCH"
+                      for i in rr["issues"])]
+        self.assertEqual(bad[0]["refs"], ["R1", "R2"])
+        self.assertEqual(bad[0]["qty"], 5)
+
+    def test_shadowed_lcsc_column_reread(self):
+        # ferris dialect: an empty `LCSC` column precedes the
+        # populated ` LCSC Part #` column; the parser's first match
+        # is the empty one.
+        text = ("Comment,Designator,Footprint,LCSC, LCSC Part #\n"
+                "22p,\"C1,C2\",C_0805_2012Metric,,C1804\n"
+                "0.1u,C3,C_0805_2012Metric,,C49678\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertEqual(report["dialect"]["reread_columns"].get("lcsc"),
+                         " LCSC Part #")
+        self.assertNotIn("BOM_MISSING_LCSC", _codes(report))
+        self.assertEqual([rr["lcsc"] for rr in report["rows"]],
+                         ["C1804", "C49678"])
+
+    def test_bare_pn_recognised_as_mpn(self):
+        # OrangeCrab dialect: part numbers live under `PN` / `PN_1`.
+        text = ("\"Item\",\"Qty\",\"Reference(s)\",\"Value\",\"Footprint\","
+                "\"PN\",\"PN_1\"\n"
+                "\"1\",\"2\",\"C1, C2\",\"10nF\",\"C_0201_0603Metric\","
+                "\"CL03B103KP3NNNC\",\"CC0201KRX5R7BB103\"\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertEqual(report["dialect"]["reread_columns"].get("mpn"),
+                         "PN")
+        self.assertEqual(report["rows"][0]["mpn"], "CL03B103KP3NNNC")
+        self.assertNotIn("BOM_MISSING_MPN", _codes(report))
+
+    def test_populated_parser_column_never_overridden(self):
+        # When the parser's own MPN column carries values, a PN
+        # column elsewhere must not replace them.
+        text = ("Designator,Quantity,Value,Footprint,MPN,PN,LCSC\n"
+                "R1,1,10k,R_0402,RC0402FR-0710KL,OTHER999,C25804\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertEqual(report["rows"][0]["mpn"], "RC0402FR-0710KL")
+        self.assertNotIn("mpn", report["dialect"]["reread_columns"])
+
+    def test_genuine_quantity_mismatch_still_flagged(self):
+        # The dialect repair must not mute the real check: a BOM with
+        # a quantity column whose value disagrees is still flagged.
+        text = ("Designator,Quantity,Value,Footprint,LCSC\n"
+                "\"R1,R2\",7,10k,R_0402,C25804\n")
+        report = bom_scrub.scrub_bom_text(text)
+        self.assertTrue(report["dialect"]["quantity_column_present"])
+        self.assertEqual(_codes(report).get("BOM_QUANTITY_MISMATCH"), 1)
+
+
 class DatasetValidationTest(unittest.TestCase):
     """Adversarial review M2: a structurally malformed dataset must be
     refused with ValueError (CLI maps it to a clean usage error, exit

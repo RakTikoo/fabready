@@ -2,7 +2,12 @@
 
 Parses a BOM CSV with KiCad Preflight's own BOM parser (header aliases,
 designator-range expansion, whole-number quantity parsing — reused via
-``fabready.preflight_bridge``, never reimplemented) and reports, per row:
+``fabready.preflight_bridge``, never reimplemented), repairs three
+real BOM dialects the parser's first-match column rule misreads (the
+dialect re-read — see ``_dialect_reread``; quantity-less JLCPCB-format
+BOMs, a populated second LCSC column shadowed by an empty first one,
+and the ``PN`` / ``Quantity Per PCB`` header spellings), and reports,
+per row:
 
 - missing or placeholder LCSC / MPN
 - quantity vs reference-count mismatch
@@ -27,6 +32,8 @@ file. The report separates
   with zero or 2+ exact candidates is flagged, never picked.
 """
 
+import csv
+import io
 import json
 import re
 import unicodedata
@@ -42,6 +49,94 @@ _OBSOLETE = {"obsolete", "eol", "end of life", "discontinued",
 
 class ReportOnlyError(RuntimeError):
     """Raised by apply(): FIX-5 has no fix mode in this phase."""
+
+
+# --- BOM dialect re-read (real-board benchmark Finding 7, 2026-12-28)
+# Preflight's parser maps each field to the FIRST header column whose
+# normalised name is in its alias set. Three real BOM dialects misread
+# under that rule, and every misread became a false flag on every row:
+#
+# 1. Quantity-less BOMs (JLCPCB's own format: Comment / Designator /
+#    Footprint / LCSC) have no quantity column at all — quantity IS
+#    the designator count — yet every row was flagged
+#    BOM_QUANTITY_MISMATCH (21/21, 21/21, 16/16 on real BOMs).
+# 2. A populated second LCSC column (` LCSC Part #`) was shadowed by
+#    an empty `LCSC` column in front of it (ferris: 16/16 rows
+#    flagged BOM_MISSING_LCSC despite every row carrying a C-number).
+# 3. Bare `PN` / `PN_1` headers (OrangeCrab) and the `Quantity Per
+#    PCB` header (ULX3S) are not in Preflight's alias sets, so the
+#    values under them were invisible (47/47 false BOM_MISSING_MPN;
+#    52 false quantity mismatches).
+#
+# FabReady therefore re-reads the raw CSV itself, using Preflight's
+# own aliases (via the bridge — one source of truth) plus the extra
+# spellings below, and repairs the parsed rows in memory only:
+# for each of qty / mpn / lcsc, when the column the parser picked is
+# missing or empty on every row while another candidate column is
+# populated, the values are taken from the populated column; and the
+# report records whether a quantity column exists at all, so a
+# quantity-less dialect is not flagged for lacking one. Nothing is
+# written back to any BOM file (report-only stands), and no value is
+# ever invented — a re-read only surfaces values the BOM already
+# carries under a header spelling the parser did not pick.
+_EXTRA_HEADER_ALIASES = {
+    "qty": {"quantityperpcb"},
+    "mpn": {"pn", "pn1"},
+    "lcsc": set(),
+}
+
+
+def _dialect_reread(text, rows):
+    """Repair parsed BomRows against the raw CSV's dialect columns.
+
+    ``rows`` are the BomRow objects from Preflight's parse_bom (in
+    order); they are patched in place. Returns a dialect dict for the
+    report: whether a quantity column exists, and for each field that
+    was re-read, the header text its values were taken from.
+    """
+    bom = preflight_bridge.bom_module()
+    aliases = bom._HEADER_ALIASES
+    try:
+        raw = [r for r in csv.reader(io.StringIO(text))
+               if any((c or "").strip() for c in r)]
+    except csv.Error:
+        return {"quantity_column_present": True, "reread_columns": {}}
+    if not raw:
+        return {"quantity_column_present": True, "reread_columns": {}}
+    header = [bom._norm_header(c) for c in raw[0]]
+    data = raw[1:]
+    dialect = {"quantity_column_present": False, "reread_columns": {}}
+    for field_name in ("qty", "mpn", "lcsc"):
+        known = aliases[field_name] | _EXTRA_HEADER_ALIASES[field_name]
+        candidates = [i for i, h in enumerate(header) if h in known]
+        if field_name == "qty":
+            dialect["quantity_column_present"] = bool(candidates)
+        if not candidates:
+            continue
+        chosen = next((i for i, h in enumerate(header)
+                       if h in aliases[field_name]), None)
+
+        def populated(idx):
+            return any(idx < len(r) and (r[idx] or "").strip()
+                       for r in data)
+
+        if chosen is not None and populated(chosen):
+            continue  # the parser's pick carries values — never override
+        preferred = next((i for i in candidates if populated(i)), None)
+        if preferred is None:
+            continue
+        dialect["reread_columns"][field_name] = raw[0][preferred]
+        for row, raw_row in zip(rows, data):
+            value = (raw_row[preferred] or "").strip() \
+                if preferred < len(raw_row) else ""
+            if field_name == "lcsc":
+                row.lcsc = value
+            elif field_name == "mpn":
+                row.mpn = value
+            else:
+                row.qty_raw = value
+                row.qty = bom._parse_qty(value)
+    return dialect
 
 
 def _norm(text):
@@ -141,6 +236,7 @@ def scrub_bom_text(text, dataset=None, mpn_to_lcsc=None):
     meta, by_mpn, by_lcsc, alternates = dataset or load_sample_dataset()
     mapping = {_norm(k): v for k, v in (mpn_to_lcsc or {}).items()}
     rows = bom.parse_bom(text)
+    dialect = _dialect_reread(text, rows)
 
     row_reports, would_change, flagged = [], [], []
     seen_refs = {}   # ref -> (line_no, row identity key)
@@ -185,8 +281,12 @@ def scrub_bom_text(text, dataset=None, mpn_to_lcsc=None):
             row_reports.append(rr)
             continue
 
-        # quantity vs reference count
-        if row.qty is None or row.qty != len(row.refs):
+        # quantity vs reference count — only when the BOM HAS a
+        # quantity column. A quantity-less dialect (JLCPCB's own BOM
+        # format) defines quantity as the designator count, so there
+        # is nothing to mismatch (Finding 7).
+        if dialect["quantity_column_present"] and \
+                (row.qty is None or row.qty != len(row.refs)):
             flag("BOM_QUANTITY_MISMATCH",
                  f"quantity {row.qty_raw!r} != {len(row.refs)} reference(s)")
             if row.qty is not None or row.qty_raw:
@@ -276,6 +376,7 @@ def scrub_bom_text(text, dataset=None, mpn_to_lcsc=None):
 
     return {
         "fix": "FIX-5 BOM_SCRUB", "mode": "report-only",
+        "dialect": dialect,
         "dataset": meta,
         "live_lcsc": {"status": "unavailable",
                       "reason": "live LCSC lookup is a later phase; no "
@@ -299,8 +400,20 @@ def render_text(report):
     lines = [f"FabReady {report['fix']} — REPORT ONLY (no files were changed)",
              f"Dataset: {report['dataset']['name']} "
              f"(snapshot {report['dataset']['snapshot_date']})",
-             "Live LCSC: UNAVAILABLE — " + report["live_lcsc"]["reason"],
-             ""]
+             "Live LCSC: UNAVAILABLE — " + report["live_lcsc"]["reason"]]
+    dialect = report.get("dialect") or {}
+    for field_name, header in sorted(
+            (dialect.get("reread_columns") or {}).items()):
+        lines.append(f"Dialect: {field_name} values read from the "
+                     f"{header!r} column — the parser's first matching "
+                     "column was absent or empty on every row "
+                     "(dialect re-read, Finding 7)")
+    if dialect and not dialect.get("quantity_column_present", True):
+        lines.append("Dialect: this BOM has no quantity column — "
+                     "quantity is the designator count by definition "
+                     "in this format, so no quantity-mismatch check "
+                     "applies")
+    lines.append("")
     for rr in report["rows"]:
         label = ", ".join(rr["refs"]) or "(no refs)"
         lines.append(f"line {rr['line']}: {label} — {rr['value'] or '—'} "
