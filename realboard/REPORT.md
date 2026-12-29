@@ -517,9 +517,9 @@ this round added no repo tests; the harness lives in
 ## Fix round (2026-12-28, later still): Findings 4–7 and the package no-board case fixed
 
 Rakshit's direction on the expansion round's findings was "fix
-all". Every fix below is on `main` after the 0.2.2 release commit —
-**not in a release**; no version was bumped and nothing was
-uploaded anywhere. The expansion round's record is preserved
+all". Every fix below landed on `main` after the 0.2.2 release
+commit and is published in release 0.2.3 (2026-12-28). The
+expansion round's record is preserved
 above and in `results-expansion.json`; `results.json` now holds
 this round's re-run of the full corpus and mutation series.
 

@@ -80,21 +80,24 @@ FabReady says so and leaves the file untouched.
 
 ## Limits
 
-- **Bottom-side CPL rotation follows a formula FabReady does not
-  apply.** Two shipped production CPL files (164 bottom-side parts
-  each) show every submitted rotation equals (180 − stored) % 360;
-  FabReady's stored-rotation pass-through would be wrong on roughly
-  125 of 164 parts per board. The files are strong evidence but not
-  a verified order record — treat bottom-side rotation values as
+- **Bottom-side CPL rotation follows the mirror formula, still
+  unconfirmed by a real order.** Two shipped production CPL files
+  (164 bottom-side parts each) show every submitted rotation equals
+  (180 − stored) % 360, and since 0.2.3 FabReady emits bottom-side
+  rotations as (180 − stored + offset) % 360, reproducing both
+  shipped files exactly. The files are strong evidence but not a
+  verified order record — treat bottom-side rotation values as
   unproven until a real order confirms the formula.
-- **KiCad 5 boards are not yet read for CPL.** Boards in the KiCad 5
-  format (footprints stored as `(module ...)`) produce an empty CPL
-  with no parts emitted — a known defect, recorded on the proof
-  page, not yet fixed. Current-format (KiCad 6+) boards are
-  unaffected.
-- **The per-part rotation-offset table is deliberately empty.** CPL
-  rotations pass through unadjusted and flagged; offsets will only
-  be added from verified real orders, never guessed.
+- **KiCad 5 boards are read for CPL since 0.2.3.** Boards in the
+  KiCad 5 format (footprints stored as `(module ...)`) are read;
+  in earlier releases they produced an empty CPL with no parts
+  emitted — a defect recorded on the proof page and fixed in
+  0.2.3. An empty CPL now always carries a plain warning saying
+  why.
+- **The per-part rotation-offset table is deliberately empty.**
+  Top-side CPL rotations pass through unadjusted and flagged;
+  offsets will only be added from verified real orders, never
+  guessed.
 - **The KiCad PCM plugin has not yet been run inside KiCad** (built
   and headless-tested 2026-12-19; no KiCad was reachable from the
   build environment) and has not been submitted to the PCM.

@@ -107,7 +107,7 @@ validated fab-ready package.
   documented behaviour before the runner was executed.
   `python3 benchmark/run_benchmark.py` re-runs them against the CLI;
   the repo suite runs the corpus as a test. All 24 cases match at
-  0.2.2 — measured results on the
+  0.2.3 — measured results on the
   [proof page](https://raktikoo.github.io/fabready/proof.html).
   A second corpus of 15 real open-source boards also runs against
   the tool (`realboard/`, sources and licences in

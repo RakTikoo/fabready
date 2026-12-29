@@ -69,7 +69,8 @@ short of the real-order evidence issue #2 asks for. Full record:
 `realboard/REPORT.md`, "Expansion round" section.
 
 **Fix round (2026-12-28, later still):** all expansion findings
-were fixed on `main` (after the 0.2.2 release; no new release).
+were fixed on `main` after the 0.2.2 release and published in
+release 0.2.3 (2026-12-28).
 KiCad 5 `(module ...)` boards are read (accounting now balances
 on 15/15 boards; KiCad 5 `virtual` modules excluded as KiCad's
 position files exclude them; an empty CPL now always carries a
