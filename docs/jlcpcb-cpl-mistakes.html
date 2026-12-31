@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLCPCB CPL rotation and Mid Y mistakes — FabReady by RakTikoo</title>
+<meta name="description" content="Two mistakes that put parts in the wrong place on a JLCPCB CPL (position) file: a Mid Y column with the wrong sign, and bottom-side rotations passed through instead of mirrored. How to spot each one, and the check that catches them.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>JLCPCB CPL rotation and Mid Y mistakes</h1>
+
+<p>A CPL file (the position file JLCPCB uses to place parts) can look
+right and still place parts in the wrong spot. Two mistakes of that
+kind turned up when FabReady's output was compared against real
+boards' own position files and shipped production CPLs. Both are
+described here the way they appear in the file, so a board owner can
+spot them by hand — and both are checked by FabReady. The measured
+record behind this page is on the
+<a href="proof.html">proof page</a>.</p>
+
+<h2>Mistake 1: Mid Y has the wrong sign</h2>
+
+<p>KiCad stores a footprint's Y coordinate one way; the position
+files KiCad itself exports — and the Mid Y column JLCPCB expects —
+carry the negated value. A generator that copies the stored board Y
+straight into Mid Y produces a file where every part is mirrored
+across the board's horizontal axis.</p>
+
+<p>How to spot it: export the board's position file from KiCad and
+compare the Y values for a few parts with the CPL's Mid Y column.
+If every CPL value is the negative of KiCad's — or, in the faulty
+direction, identical to the stored board coordinate — the sign is
+wrong on every row, not just some.</p>
+
+<p>FabReady had this defect: it emitted the stored board Y. On the
+esp-rust-board comparison the Mid Y values disagreed on 54 of 54
+rows. The fix (release 0.2.2) emits Mid Y as the negated stored Y,
+and the re-comparison matched 54 of 54.</p>
+
+<h2>Mistake 2: bottom-side rotations are not mirrored</h2>
+
+<p>For a part on the bottom side of the board, the rotation in a
+JLCPCB CPL is not the stored rotation. In the shipped production
+CPLs examined, every bottom-side rotation equals
+<code>(180 − stored) % 360</code>. A generator that passes the
+stored rotation through agrees only on parts stored at 90° or
+270° — on the two boards examined, 39 of 164 and 37 of 164 parts —
+and is wrong on all the rest.</p>
+
+<p>How to spot it: take a bottom-side part whose stored rotation is
+not 90° or 270° and compare the CPL value with
+<code>(180 − stored) % 360</code>. If the CPL simply repeats the
+stored value, the bottom side will be placed rotated wrong.</p>
+
+<p>FabReady passed stored rotations through. Since release 0.2.3 it
+emits <code>(180 − stored + offset) % 360</code> for bottom parts,
+and the re-run reproduces both shipped production CPLs exactly —
+rotation 164 of 164 on each board. One limit, stated plainly: the
+formula follows the shipped production files; confirmation against
+a completed order is still outstanding.</p>
+
+<h2>The check</h2>
+
+<p>FabReady generates the CPL from the board file and applies both
+conventions — negated Mid Y, mirrored bottom-side rotation — and
+its real-board benchmark re-compares the output against boards' own
+position files and shipped CPLs, so a regression in either
+convention shows up as a mismatch count, not a silent change. The
+full measured record, including the misses the real boards exposed
+in other areas, is on the <a href="proof.html">proof page</a>.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fabready">FabReady by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
