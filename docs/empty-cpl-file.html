@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An empty CPL file for a board that has parts — FabReady by RakTikoo</title>
+<meta name="description" content="A CPL (position) file with only its header row, for a board full of parts: KiCad 5 stores footprints as (module ...) instead of (footprint ...), and a generator that reads only the newer spelling emits an empty file with no error. How to spot it, and the check that now warns instead.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>An empty CPL file for a board that has parts</h1>
+
+<p>A CPL file (the position file JLCPCB uses to place parts) that
+contains only its header row — <code>Designator,Mid X,Mid Y,Layer,Rotation</code>
+and nothing under it — for a board that plainly has parts on it.
+This is not a board with no parts. It is a board the generator
+could not read, and the dangerous version of the failure is the
+silent one: an empty file and no error. It happened to FabReady on
+every KiCad 5 board in its real-board benchmark. The measured
+record behind this page is on the
+<a href="proof.html">proof page</a> and in
+<code>realboard/REPORT.md</code> in the repository (Finding 4).</p>
+
+<h2>Why it happens</h2>
+
+<p>KiCad 5 board files (file version 20171130) store footprints as
+<code>(module ...)</code>. KiCad 6 and later store the same data as
+<code>(footprint ...)</code>. A generator that reads only the newer
+spelling finds no footprints in a KiCad 5 file — and if it does not
+check that it found none, it writes a well-formed, empty CPL and
+reports success. Long-lived open-hardware projects are the common
+case: a design saved from KiCad 5, or still in that format, is
+exactly the board an owner is likely to re-order years later.</p>
+
+<h2>What the benchmark found</h2>
+
+<p>Seven of the fifteen real boards in FabReady's corpus are KiCad
+5 boards. Every one of them produced an empty CPL with no error:
+0 emitted, 0 excluded, 0 skipped, against 34–163 real footprints
+per board — 679 footprints across the seven boards, reported as if
+the boards had no parts. The outline checks, which read root-level
+items rather than footprints, worked on the same boards; the gap
+was specific to the footprint-reading path.</p>
+
+<h2>How to spot it</h2>
+
+<p>Open the CPL: if it has the header row and no part rows, open
+the <code>.kicad_pcb</code> file as text and search for
+<code>(module </code>. If the footprints are stored under that
+spelling, any tool that only reads <code>(footprint ...)</code>
+will see an empty board. The count check is the general form: the
+number of rows in the CPL should match the number of placed parts
+on the board, and a generator that cannot account for every
+footprint it found — emitted, excluded, or skipped, with the
+counts adding up — is not telling you the whole story.</p>
+
+<h2>The check</h2>
+
+<p>Since release 0.2.3, FabReady reads <code>(module ...)</code>
+alongside <code>(footprint ...)</code>. A KiCad 5 module carrying
+<code>(attr ... virtual ...)</code> is excluded, the KiCad 5
+analogue of <code>exclude_from_pos_files</code> — before that rule
+was chosen, the shipped position files of two corpus boards were
+checked directly: 0 of their 27 virtual modules appear in them.
+On the re-run, the seven KiCad 5 boards emit: lily58-pro 87,
+sofle-rgb 97, orangecrab-r021 151, fomu-pvt 40, ferris-01-base
+95, ferris-02-bling 128, framework-microcontroller 25 — and the
+accounting balances on all 15 corpus boards (1,423 emitted + 175
+excluded + 8 skipped = 1,606 footprints). A small KiCad 5 board
+with one <code>(module ...)</code> footprint now produces:</p>
+
+<pre><code>$ fabready cpl kicad5-board.kicad_pcb
+Designator,Mid X,Mid Y,Layer,Rotation
+R1,100.5000,-80.2500,Top,270
+FabReady FIX-4 CPL_FIX — CPL coverage (fab: jlcpcb)
+Footprints emitted: 1
+Known rotation offsets: 0 (0.0%)
+Unknown (offset 0, flagged, never guessed): 1
+  FLAG R1 [Resistor_SMD:R_0603]: footprint not in offset table — offset 0, flagged</code></pre>
+
+<p>The other half of the fix is that an empty CPL is never silent
+now. The coverage report carries a <code>warnings</code> list, and
+the text report prints it. On a board file whose contents cannot
+be read at all (here, a file carrying only a version line), the
+same command prints:</p>
+
+<pre><code>$ fabready cpl unreadable.kicad_pcb
+Designator,Mid X,Mid Y,Layer,Rotation
+FabReady FIX-4 CPL_FIX — CPL coverage (fab: jlcpcb)
+Footprints emitted: 0
+Known rotation offsets: 0 (0.0%)
+Unknown (offset 0, flagged, never guessed): 0
+  WARNING: no footprints were found in this board file at all — the CPL is empty because nothing could be read from the board, not because the board has no parts (formats read: KiCad 5 (module ...) and KiCad 6/7/8 (footprint ...))</code></pre>
+
+<p>Install it with:</p>
+
+<pre><code>pip install fabready</code></pre>
+
+<h2>Limits, stated plainly</h2>
+
+<p>The fix covers the two stored spellings FabReady knows — KiCad
+5 <code>(module ...)</code> and KiCad 6/7/8
+<code>(footprint ...)</code>; KiCad 9/10 boards are not in either
+corpus and are not measured. Per-part rotation offsets remain
+unverified: the offset table is empty, and a part whose offset is
+unknown is emitted with offset 0 and flagged, never guessed. The
+full measured record, including what the real boards exposed in
+other areas, is on the <a href="proof.html">proof page</a>.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/fabready">FabReady by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
