@@ -86,7 +86,12 @@ validated fab-ready package.
   zip), `abstain` (no Gerber/drill files at all, or two different
   files claiming the same layer — reason stated, no zip). One board
   per project in this version. Reports land beside the zip as
-  `package_report.json` / `package_report.txt`. Nothing is
+  `package_report.json` / `package_report.txt` /
+  `package_report.html` — the last is one self-contained summary
+  page (board, checks run, verdicts) to hand to a collaborator or
+  the fab, with the known unverified item printed on it:
+  bottom-side CPL rotation remains unverified against a real
+  order. Nothing is
   uploaded and nothing is ever ordered — a human always places
   the order.
 - `python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]`

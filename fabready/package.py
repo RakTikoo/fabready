@@ -257,6 +257,8 @@ def _write_reports(report, report_dir):
         encoding="utf-8")
     (report_dir / "package_report.txt").write_text(
         render_text(report), encoding="utf-8")
+    (report_dir / "package_report.html").write_text(
+        render_html(report), encoding="utf-8")
 
 
 def build_package(project_dir, out_dir=None, out_zip=None):
@@ -565,6 +567,131 @@ def build_package(project_dir, out_dir=None, out_zip=None):
         "entries": sorted(entries), "size": len(data),
         "sha256": hashlib.sha256(data).hexdigest()}
     return finish()
+
+
+# The known unverified item, printed on every package summary page
+# exactly as the docs state it (README / docs/BENCHMARK.md): the
+# bottom-side rotation rule has never been verified against a real
+# order. Do not soften this label.
+UNVERIFIED_BOTTOM_ROTATION = (
+    "UNVERIFIED against a real order: bottom-side CPL rotations "
+    "follow the documented mirror formula ((180 - stored) % 360), "
+    "and a documented conflict exists — pass-through vs the mirror "
+    "formula in practitioner documentation. Bottom-side rotation "
+    "remains unverified against a real order.")
+
+
+def render_html(report):
+    """One self-contained, shareable HTML package summary page (the
+    blueprintcheck pattern): board, checks run, verdicts, the date
+    and the tool/version that produced it — with the known
+    unverified item printed on the page. Only the project folder's
+    name is shown, never a full local path."""
+    import html as _html
+    from . import __version__ as _fab_version
+
+    def esc(text):
+        return _html.escape(str(text), quote=True)
+
+    verdict = report["verdict"]
+    verdict_class = {"ready": "ready", "incomplete": "incomplete"}.get(
+        verdict, "abstain")
+    out = [
+        "<!DOCTYPE html>",
+        '<html lang="en"><head><meta charset="utf-8">',
+        f"<title>FabReady package summary — {esc(verdict.upper())}</title>",
+        "<style>body{font:15px/1.55 -apple-system,'Segoe UI',Roboto,"
+        "Helvetica,Arial,sans-serif;max-width:820px;margin:24px auto;"
+        "padding:0 16px;color:#1c2733}"
+        "table{border-collapse:collapse;width:100%}"
+        "td,th{border:1px solid #d4dde4;padding:6px 8px;text-align:left;"
+        "vertical-align:top}"
+        ".ready{color:#1d7a3a}.incomplete{color:#b3261e}"
+        ".abstain{color:#9a6a00}.unverified{background:#fdf3e0;"
+        "border:1px solid #9a6a00;border-radius:8px;padding:10px 14px}"
+        "</style></head><body>",
+        "<h1>FabReady package summary</h1>",
+        f"<p><strong>Verdict: <span class=\"{verdict_class}\">"
+        f"{esc(verdict.upper())}</span></strong></p>",
+        f"<p>Project: <code>{esc(Path(report['project']).name)}</code> — "
+        f"board: <code>{esc(report['board'])}</code> "
+        f"(fab: {esc(report['fab'])}; stackup: "
+        f"{esc(', '.join(report['stackup']['copper_layers']))} — "
+        f"{esc(report['stackup']['source'])})</p>",
+        f"<p>Produced {esc(report['run_at'])} by FabReady "
+        f"{_fab_version} (package mode). This file is self-contained: "
+        "the board, the checks run, and their verdicts.</p>",
+    ]
+    if verdict == "ready":
+        z = report["zip"]
+        out.append(f"<p>Orderable zip written: {len(z['entries'])} "
+                   f"files, {z['size']} bytes.</p>")
+        out.append("<p>Zip contents: " +
+                   ", ".join(f"<code>{esc(e)}</code>"
+                             for e in z["entries"]) + "</p>")
+    elif verdict == "incomplete":
+        out.append("<p>No zip written. Missing:</p><ul>")
+        for item in report["missing"]:
+            out.append(f"<li>{esc(item)}</li>")
+        out.append("</ul>")
+    else:
+        out.append(f"<p>No zip written. {esc(report['reason'])}</p>")
+    out.append("<h2>Checks run</h2>")
+    out.append("<table><tr><th>Check</th><th>Result</th></tr>")
+    if report["gerbers"]["included"]:
+        out.append("<tr><td>Gerbers included</td><td>" +
+                   ", ".join(f"{esc(g['layer'])} = "
+                             f"<code>{esc(g['path'])}</code>"
+                             for g in report["gerbers"]["included"]) +
+                   "</td></tr>")
+    for item in report["gerbers"]["not_included"]:
+        out.append(f"<tr><td>Gerber not included</td><td>"
+                   f"<code>{esc(item['path'])}</code>: "
+                   f"{esc(item['reason'])}</td></tr>")
+    for item in report["gerbers"]["deduped"]:
+        out.append(f"<tr><td>Deduped ({esc(item['layer'])})</td><td>"
+                   f"kept <code>{esc(item['kept'])}</code>; identical "
+                   f"copies ignored: {esc(', '.join(item['identical_copies']))}"
+                   "</td></tr>")
+    if report["drill_files"]:
+        out.append("<tr><td>Drill files</td><td>" +
+                   ", ".join(f"<code>{esc(d)}</code>"
+                             for d in report["drill_files"]) + "</td></tr>")
+    if report["bom"]:
+        out.append(f"<tr><td>BOM</td><td><code>"
+                   f"{esc(report['bom']['source'])}</code> — "
+                   f"{report['bom']['rows']} rows re-headed to the "
+                   "fab's format (values unchanged)</td></tr>")
+    if report["cpl"]:
+        out.append(f"<tr><td>CPL</td><td>{report['cpl']['rows']} "
+                   "footprints emitted</td></tr>")
+        for f in report["cpl"]["flagged_unknowns"]:
+            out.append(f"<tr><td>CPL flag</td><td>{esc(f['ref'])} "
+                       f"[{esc(f['footprint'])}]: {esc(f['reason'])}"
+                       "</td></tr>")
+    if report["outline_fix"]:
+        of = report["outline_fix"]
+        if of["verdict"] == "snap" and "evidence" in of:
+            ev = of["evidence"]
+            out.append(f"<tr><td>FIX-2 outline snap</td><td>applied "
+                       f"to the board copy the CPL was generated from "
+                       f"(gap {ev['gap_mm']:.3f} mm, verified="
+                       f"{ev['verified']}); the project board is "
+                       "untouched</td></tr>")
+        elif of["verdict"] == "already_closed":
+            out.append("<tr><td>FIX-2 outline</td><td>already closed "
+                       "— no fix needed</td></tr>")
+        else:
+            out.append(f"<tr><td>FIX-2 outline</td><td>abstained — "
+                       f"{esc(of.get('reason', ''))}</td></tr>")
+    out.append("</table>")
+    out.append(f"<div class=\"unverified\"><strong>Known unverified "
+               f"item:</strong> {esc(UNVERIFIED_BOTTOM_ROTATION)}</div>")
+    out.append(f"<p>Claim scope: {esc(report['claim_scope'])}</p>")
+    out.append("<p>FabReady is free and open source (MIT): "
+               "https://github.com/RakTikoo/fabready</p>")
+    out.append("</body></html>")
+    return "\n".join(out) + "\n"
 
 
 def render_text(report):

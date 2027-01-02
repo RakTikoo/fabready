@@ -147,6 +147,18 @@ class PackageReadyTest(unittest.TestCase):
                                 / "package_report.json")
                                .read_text(encoding="utf-8"))
             self.assertEqual(saved["verdict"], "ready")
+            # The shareable HTML summary page lands beside the other
+            # reports: verdict, board, checks — and the known
+            # unverified bottom-side rotation item printed on it,
+            # with no full local path.
+            page = (project / "fabready-out" / "package_report.html") \
+                .read_text(encoding="utf-8")
+            self.assertIn("<!DOCTYPE html>", page)
+            self.assertIn("READY", page)
+            self.assertIn("board.kicad_pcb", page)
+            self.assertIn("UNVERIFIED against a real order", page)
+            self.assertIn("bottom-side", page)
+            self.assertNotIn(str(project), page)
 
     def test_closed_outline_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
