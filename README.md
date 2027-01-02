@@ -8,6 +8,8 @@ Your KiCad board is designed — and then the fab emails back. A BOM row has no 
 
 **Measured results, method, and limits:** https://raktikoo.github.io/fabready/proof.html
 
+**Web page:** https://raktikoo.github.io/tools/fabready/
+
 **Status: public repo, early build — no launch, no advertising.**
 **Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
 (agent + watch) landed 2026-12-19 and shipped in 0.1.3; package
