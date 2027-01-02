@@ -80,7 +80,7 @@ nothing changed. Source-checkout users can instead set
 
 ```
 python3 pcm_plugin/build_pcm.py
-# -> pcm_plugin/dist/com.github.RakTikoo.fabready-0.2.4.zip
+# -> pcm_plugin/dist/com.github.RakTikoo.fabready-0.3.0.zip
 ```
 
 ## Test status — read before relying on this

@@ -12,7 +12,9 @@ Your KiCad board is designed — and then the fab emails back. A BOM row has no 
 **Spec + phase 1 + FIX-2 v1 landed 2026-12-18; agent layer
 (agent + watch) landed 2026-12-19 and shipped in 0.1.3; package
 mode (assemble + validate the orderable fab zip) landed
-2026-12-22, in 0.2.0. KiCad PCM plugin built-local 2026-12-19
+2026-12-22, in 0.2.0; chain mode (Preflight check → fix → re-check
+→ package, one combined report) landed 2027-01-01, in 0.3.0.
+KiCad PCM plugin built-local 2026-12-19
 (headless-tested; NOT yet run inside KiCad — see
 `pcm_plugin/README.md`).**
 
@@ -21,15 +23,18 @@ FabReady *fixes and packages* — on copies, with a human-readable
 report, and a human approving every irreversible step.
 
 The existing `kicad-preflight` CLI stays unchanged as the free MIT engine
-underneath. What FabReady uses from it today is its parsers — the BOM
-parser, the placeholder part-number set, and the S-expression parser
-(see "Dependency" below). FabReady does **not** run Preflight's check
-engine: the full Preflight check is a separate step you run yourself,
-and FabReady's fixes are not driven by Preflight findings. The chained
-flow — run Preflight, fix what its findings name, re-run Preflight to
-verify, then package — is planned (SPEC §1) but **not built yet**. An
-earlier version of this README described that flow as if it already
-existed; it did not, and this paragraph now says so plainly.
+underneath. Most FabReady commands use its parsers — the BOM parser,
+the placeholder part-number set, and the S-expression parser (see
+"Dependency" below). The `chain` command (0.3.0) runs the full flow
+on top of that: it runs Preflight's check engine on the project,
+applies the fixes FabReady can prove to a copy, re-runs Preflight on
+the fixed copy to verify, and only then packages — and if Preflight
+still BLOCKs after the fixes, it packages nothing and says so. What
+the chain does not do: findings FabReady has no provable fix for are
+reported, never fixed and never hidden, and they keep the verdict
+blocked. (An earlier version of this README described the chained
+flow as if it already existed, months before it did; the correction
+landed first, then the flow.)
 
 ## What works today (phase 1 + FIX-2 v1)
 
@@ -99,6 +104,27 @@ existed; it did not, and this paragraph now says so plainly.
   order. Nothing is
   uploaded and nothing is ever ordered — a human always places
   the order.
+- `python -m fabready chain PROJECT_DIR [--out DIR]` — **chain
+  mode (2027-01-01; shipped in 0.3.0)**: the SPEC §1 flow in one
+  run. Preflight's check engine (≥ 0.7.1 — the bridge now refuses
+  older engine trees by name) runs on the project; FIX-2 is applied
+  to a project *copy* when its snap verdict and verification pass,
+  with FIX-5 running report-only alongside; Preflight then re-runs
+  on the fixed copy — a fix that does not clear its finding, or
+  that produces a new BLOCK, is reverted on the copy and reported
+  as failed (SPEC §3). Package mode then assembles the zip from the
+  original project (it applies the same snap internally to the
+  board copy its CPL is generated from), and Preflight's
+  gerber-mode checks validate the written zip's contents. One
+  combined report — `chain_report.json` / `chain_report.txt` —
+  shows the before verdict and findings, the fixes with evidence,
+  the after verdict and findings, and the package result. **If the
+  after-fix Preflight verdict is BLOCK, no zip is written and the
+  chain verdict is `blocked`** — a package is never called ready
+  over a standing BLOCK (package mode alone once said READY on a
+  project Preflight BLOCKed; the two verdicts now meet). Findings
+  with no provable FabReady fix are listed, not fixed. The project
+  itself is never edited.
 - `python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]`
   — **supplier quote comparison (2026-12-28)**: reads the BOM plus
   two or more supplier quote/cart files in the suppliers' own export
@@ -141,17 +167,20 @@ existed; it did not, and this paragraph now says so plainly.
   documented behaviour before the runner was executed.
   `python3 benchmark/run_benchmark.py` re-runs them against the CLI;
   the repo suite runs the corpus as a test. All 24 cases match at
-  0.2.4 — measured results on the
+  0.3.0 — measured results on the
   [proof page](https://raktikoo.github.io/fabready/proof.html).
   A second corpus of 15 real open-source boards also runs against
   the tool (`realboard/`, sources and licences in
   `realboard/SOURCES.md`, full record in `realboard/REPORT.md`);
   it found real defects the synthetic corpus could not, and its
   findings drive the fix rounds recorded there.
-- 157 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 162 tests, stdlib only: `python3 -m unittest discover -s tests`
 
-**Dependency:** FabReady reuses the KiCad Preflight engine for parsing
-(it does not reimplement it). Point it at a checkout of
+**Dependency:** FabReady reuses the KiCad Preflight engine — for
+parsing in every command, and for the full check itself in chain
+mode (it does not reimplement either). The engine must be
+kicad-preflight ≥ 0.7.1; the bridge refuses an older tree and names
+the version it found. Point it at a checkout of
 [RakTikoo/kicad-preflight](https://github.com/RakTikoo/kicad-preflight)
 with `FABREADY_PREFLIGHT_SRC=/path/to/kicad-preflight`. Without it, the
 commands stop with a clear message saying exactly that — they

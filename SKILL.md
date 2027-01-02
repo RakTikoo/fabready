@@ -21,7 +21,10 @@ changes electrical intent (no track moves, no net changes, no
 footprint swaps), and it never uploads or orders anything.
 
 FabReady is the layer on top of the free MIT KiCad Preflight engine:
-Preflight *checks*, FabReady *fixes, packages, and proves*.
+Preflight *checks*, FabReady *fixes, packages, and proves*. The
+`chain` command runs that as one flow — Preflight check, provable
+fixes on a copy, Preflight re-check, then packaging — and packages
+nothing while Preflight BLOCKs.
 
 ## Install
 
@@ -40,6 +43,7 @@ python -m fabready bom-scrub BOM.csv
 python -m fabready cpl BOARD.kicad_pcb
 python -m fabready outline-snap BOARD.kicad_pcb [--out NEW.kicad_pcb]
 python -m fabready package PROJECT_DIR [--out ZIP]
+python -m fabready chain PROJECT_DIR [--out DIR]
 python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]
 python -m fabready agent PROJECT_DIR [--out DIR]
 python -m fabready watch PROJECT_DIR [--interval SECONDS]
@@ -67,6 +71,17 @@ python -m fabready watch PROJECT_DIR [--interval SECONDS]
   Verdicts: `ready` (complete — which is not a DFM pass),
   `incomplete` (each missing piece named, no zip), `abstain` (reason
   stated, no zip).
+- `chain` — the SPEC §1 flow in one run: Preflight's check engine
+  on the project, FIX-2 applied to a project copy when provable
+  (FIX-5 report-only alongside), Preflight re-run on the fixed
+  copy (a fix that does not clear its finding, or that creates a
+  new BLOCK, is reverted and reported failed), then package mode
+  plus Preflight gerber-mode validation of the zip's contents.
+  One combined report (`chain_report.json` / `.txt`): before
+  verdict, fixes, after verdict, package result. While the
+  after-fix Preflight verdict is BLOCK, no zip is written and the
+  verdict is `blocked`. Findings with no provable fix are listed,
+  not fixed. The project is never edited.
 - `quotes` — compares supplier quote/cart files against the BOM:
   the LCSC cart/order export, the DigiKey cart/myLists export and
   the Mouser order/cart export, identified by content, never by

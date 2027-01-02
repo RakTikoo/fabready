@@ -6,6 +6,7 @@
     python -m fabready outline-snap BOARD.kicad_pcb
                            [--out NEW.kicad_pcb] [--json PATH]
     python -m fabready package PROJECT_DIR [--out ZIP] [--json PATH]
+    python -m fabready chain PROJECT_DIR [--out DIR] [--json PATH]
     python -m fabready quotes BOM.csv QUOTE.csv QUOTE.csv [--boards N]
                            [--json PATH]
 
@@ -17,7 +18,11 @@ new CPL file named by --out (or stdout), and outline-snap without
 --out is report-only — with --out it writes the snapped copy only on
 a snap verdict, and refuses an --out that names the input board.
 package writes its zip only on a "ready" verdict; incomplete and
-abstain verdicts write only the package report.
+abstain verdicts write only the package report. chain runs the
+SPEC §1 flow (Preflight check -> provable fixes on a copy ->
+Preflight re-check -> package + gerber-mode validation) and writes
+only its combined report plus package mode's reports; over a
+standing Preflight BLOCK it writes no zip at all.
 """
 
 import argparse
@@ -26,6 +31,7 @@ import sys
 from pathlib import Path
 
 from . import agent as agent_mode
+from . import chain as chain_mode
 from . import package as package_mode
 from . import preflight_bridge
 from . import quotes as quotes_mode
@@ -145,6 +151,20 @@ def main(argv=None):
                             "<project>/fabready-out/<board>-fab-package.zip)")
     p_pkg.add_argument("--json", default=None, help="also write JSON report here")
 
+    p_chain = sub.add_parser(
+        "chain",
+        help="the SPEC §1 flow in one run: Preflight check, provable "
+             "fixes on a project copy, Preflight re-check, then "
+             "package + gerber-mode validation — one combined report "
+             "(chain_report.json/.txt); no zip is written while "
+             "Preflight BLOCKs")
+    p_chain.add_argument("project", help="KiCad project directory")
+    p_chain.add_argument("--out", default=None,
+                         help="output directory (default: "
+                              "<project>/fabready-out)")
+    p_chain.add_argument("--json", default=None,
+                         help="also write the JSON report here")
+
     p_quotes = sub.add_parser(
         "quotes",
         help="compare supplier quote/cart files (LCSC, DigiKey, "
@@ -174,6 +194,12 @@ def main(argv=None):
             report = package_mode.build_package(args.project,
                                                 out_zip=args.out)
             sys.stdout.write(package_mode.render_text(report))
+            if args.json:
+                _write_json(args.json, report)
+        elif args.command == "chain":
+            report = chain_mode.run_chain(args.project,
+                                          out_dir=args.out)
+            sys.stdout.write(chain_mode.render_text(report))
             if args.json:
                 _write_json(args.json, report)
         elif args.command == "quotes":
