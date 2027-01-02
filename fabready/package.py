@@ -690,6 +690,8 @@ def render_html(report):
     out.append(f"<p>Claim scope: {esc(report['claim_scope'])}</p>")
     out.append("<p>FabReady is free and open source (MIT): "
                "https://github.com/RakTikoo/fabready</p>")
+    out.append("<p><small>Checked by <a href=\"https://raktikoo.github.io/"
+               "tools/fabready/\">FabReady</a></small></p>")
     out.append("</body></html>")
     return "\n".join(out) + "\n"
 
