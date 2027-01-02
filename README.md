@@ -6,6 +6,13 @@ Your KiCad board is designed — and then the fab emails back. A BOM row has no 
 
 **Try it:** `pip install fabready`
 
+![FabReady chain running on the pkg-gap-board fixture](docs/demo.gif)
+
+*A real run, recorded as it happened: `python -m fabready chain
+pkg-gap-board` on this repository's pkg-gap-board fixture project —
+the outline gap is fixed on a copy, the remaining BLOCK findings
+stand, and no package is assembled.*
+
 **Measured results, method, and limits:** https://raktikoo.github.io/fabready/proof.html
 
 **Web page:** https://raktikoo.github.io/tools/fabready/
