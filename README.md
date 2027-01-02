@@ -17,14 +17,19 @@ mode (assemble + validate the orderable fab zip) landed
 `pcm_plugin/README.md`).**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
-FabReady *fixes, packages, and proves* — in a branch, with a human-readable
-diff, and a human approving every irreversible step.
+FabReady *fixes and packages* — on copies, with a human-readable
+report, and a human approving every irreversible step.
 
 The existing `kicad-preflight` CLI stays unchanged as the free MIT engine
-underneath. FabReady is a new repo and a new layer: it consumes Preflight
-findings, applies only mechanical, reversible fixes, re-runs Preflight +
-KiCad DRC (when available) to verify, scrubs the BOM, and emits a
-validated fab-ready package.
+underneath. What FabReady uses from it today is its parsers — the BOM
+parser, the placeholder part-number set, and the S-expression parser
+(see "Dependency" below). FabReady does **not** run Preflight's check
+engine: the full Preflight check is a separate step you run yourself,
+and FabReady's fixes are not driven by Preflight findings. The chained
+flow — run Preflight, fix what its findings name, re-run Preflight to
+verify, then package — is planned (SPEC §1) but **not built yet**. An
+earlier version of this README described that flow as if it already
+existed; it did not, and this paragraph now says so plainly.
 
 ## What works today (phase 1 + FIX-2 v1)
 
